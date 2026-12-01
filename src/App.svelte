@@ -148,7 +148,7 @@
     padding: 32px 24px 0;
   }
   .offline-card { padding: 64px 24px; display: flex; flex-direction: column; gap: 12px; }
-  .oc-title { font-family: var(--font-display); font-weight: 800; font-size: 26px; margin: 0; }
+  .oc-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; }
   .oc-sub { color: var(--text-soft); line-height: 1.5; margin: 0; }
   .oc-btn { margin-top: 8px; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); border: none; padding: 16px; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; cursor: pointer; box-shadow: 5px 6px 0 0 #000; }
   .update-banner { display: block; width: 100%; border: none; background: var(--accent-summer-green); color: var(--on-accent-summer-green); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; padding: 12px; cursor: pointer; position: sticky; top: 0; z-index: 60; }
@@ -158,7 +158,7 @@
   h1 {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 22px;
+    font-size: 16px;
     margin: 0;
   }
 </style>

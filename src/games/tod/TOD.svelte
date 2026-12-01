@@ -13,10 +13,10 @@
   export let partnerName = 'your person';
 
   const REACTIONS = [
-    { key: 'dying', label: '😂 dying' },
-    { key: 'caught', label: '😳 caught' },
-    { key: 'respect', label: '🔥 respect' },
-    { key: 'mercy', label: '😬 mercy' }
+    { key: 'dying', label: 'dying' },
+    { key: 'caught', label: 'caught' },
+    { key: 'respect', label: 'respect' },
+    { key: 'mercy', label: 'mercy' }
   ];
 
   $: s = game.state;
@@ -46,7 +46,7 @@
       <p class="prompt-hint">{selfMode ? 'your turn — truth or dare?' : `pick for ${partnerName}`}</p>
       <div class="row">
         <PlateButton accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" on:click={() => engine.pickChoice(game, 'truth', userId)}>truth</PlateButton>
-        <PlateButton accent="var(--accent-fruit-dove)" onAccent="var(--on-accent-fruit-dove)" on:click={() => engine.pickChoice(game, 'dare', userId)}>dare</PlateButton>
+        <PlateButton accent="var(--danger)" onAccent="#2a0004" on:click={() => engine.pickChoice(game, 'dare', userId)}>dare</PlateButton>
       </div>
     {:else}
       <p class="status" role="status">{selfMode ? `${partnerName} is choosing truth or dare…` : `${partnerName} is picking for you…`}</p>
@@ -76,7 +76,7 @@
     {#if iAmChooser}
       <p class="status" role="status">did {partnerName} actually do it?</p>
       <div class="row">
-        <PlateButton accent="var(--accent-fruit-dove)" onAccent="var(--on-accent-fruit-dove)" on:click={() => engine.judgeConfirm(game, false)}>not quite</PlateButton>
+        <PlateButton accent="var(--danger)" onAccent="#2a0004" on:click={() => engine.judgeConfirm(game, false)}>not quite</PlateButton>
         <PlateButton accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" on:click={() => engine.judgeConfirm(game, true)}>yes, they did</PlateButton>
       </div>
     {:else}

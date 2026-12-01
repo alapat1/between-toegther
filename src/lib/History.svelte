@@ -67,11 +67,11 @@
 <style>
   .history { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; padding: 20px max(24px, calc((100vw - 480px) / 2 + 24px)) 40px; display: flex; flex-direction: column; gap: 16px; }
   .head { display: flex; justify-content: space-between; align-items: center; }
-  .title { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 0; }
+  .title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; }
   .close { background: none; border: none; color: var(--accent-blue-atoll); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   li { background: var(--surface); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .game { font-family: var(--font-display); font-weight: 700; font-size: 15px; margin: 0; }
+  .game { font-family: var(--font-display); font-weight: 700; font-size: 14px; margin: 0; }
   .result { color: var(--text-soft); font-size: 13px; margin: 2px 0 0; }
   .when { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); text-transform: uppercase; white-space: nowrap; }
   .empty { color: var(--text-soft); font-size: 15px; line-height: 1.5; }

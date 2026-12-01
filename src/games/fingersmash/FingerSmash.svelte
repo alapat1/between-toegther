@@ -164,7 +164,7 @@
   .meta-note { font-style: normal; opacity: 0.7; }
   .status { color: var(--text-soft); font-size: 14px; }
   .lights { display: flex; gap: 8px; }
-  .light { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); }
+  .light { width: 10px; height: 10px; border-radius: 0; background: var(--surface-2); }
   .light.on { background: var(--accent-summer-green); }
   .get-ready { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); }
   .countdown { font-family: var(--font-display); font-size: 72px; font-weight: 800; color: var(--accent-blue-atoll); }
@@ -191,7 +191,7 @@
   }
   .arena:active { background: var(--surface-2); }
   .smash-hint {
-    font-family: var(--font-display); font-size: 44px; font-weight: 800;
+    font-family: var(--font-display); font-size: 26px; font-weight: 800;
     color: var(--accent-blue-atoll); letter-spacing: 0.04em;
   }
   .smash-sub { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--text-soft); }
@@ -211,6 +211,6 @@
   }
   .live-cell { background: var(--surface); padding: 8px 12px; }
   .live-cell.you { color: var(--accent-blue-atoll); }
-  .live-cell.them { color: var(--accent-fruit-dove); }
+  .live-cell.them { color: var(--accent-orange-pop); }
   .live-time { color: var(--text-soft); font-size: 13px; }
 </style>

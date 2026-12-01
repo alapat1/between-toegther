@@ -60,7 +60,7 @@
     background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 12px;
     box-shadow: 0 -6px 0 0 #000;
   }
-  .title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .title { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
   .status { color: var(--text-soft); font-size: 13px; }
   .board-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
   .board-row {
@@ -71,6 +71,6 @@
   .text-input { flex: 1; background: var(--surface-2); border: none; color: var(--text); font-family: var(--font-body); font-size: 14px; padding: 12px; }
   .add-btn {
     background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none;
-    font-family: var(--font-display); font-weight: 800; font-size: 16px; padding: 0 18px; cursor: pointer;
+    font-family: var(--font-display); font-weight: 800; font-size: 14px; padding: 0 18px; cursor: pointer;
   }
 </style>

@@ -14,12 +14,12 @@
 <style>
   .splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); }
   .mark { position: relative; width: 88px; height: 56px; }
-  .mark span { position: absolute; top: 0; width: 56px; height: 56px; border-radius: 50%; mix-blend-mode: screen; }
+  .mark span { position: absolute; top: 0; width: 56px; height: 56px; border-radius: 0; mix-blend-mode: screen; }
   .a { background: var(--accent-blue-atoll); left: 0; animation: meet-a 1.6s ease-in-out infinite alternate; }
   .b { background: var(--accent-fruit-dove); right: 0; animation: meet-b 1.6s ease-in-out infinite alternate; }
   @keyframes meet-a { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
   @keyframes meet-b { from { transform: translateX(10px); } to { transform: translateX(-10px); } }
-  .word { font-family: var(--font-display); font-weight: 800; font-size: 20px; margin: 10px 0 0; }
+  .word { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 10px 0 0; }
   .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-soft); margin: 0; }
   :global(body.reduced-motion) .mark span { animation: none; }
 </style>

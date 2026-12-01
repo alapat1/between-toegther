@@ -1,4 +1,5 @@
 <script>
+  import Icon from '../../lib/Icon.svelte';
   // flows.md §2.3 — 3 continuous beats, no separate result screen: the wheel
   // recedes to a background chip during 'prompt' instead of leaving the screen.
   import PlateButton from '../../lib/PlateButton.svelte';
@@ -36,7 +37,7 @@
   {#if s.phase === 'ended'}
     <p class="status" role="status">that's the wheel — recap coming next.</p>
   {:else if s.phase === 'spinning'}
-    <div class="wheel-chip" class:spinning class:idle={!spinning}>🎡</div>
+    <div class="wheel-chip" class:spinning class:idle={!spinning}><Icon name="spin" size={72} /></div>
     {#if iAmSpinner}
       <PlateButton accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" disabled={spinning} on:click={doSpin}>
         {spinning ? 'spinning…' : 'spin'}
@@ -45,7 +46,7 @@
       <p class="status" role="status">{partnerName} is spinning…</p>
     {/if}
   {:else if s.phase === 'prompt'}
-    <div class="wheel-chip small">🎡</div>
+    <div class="wheel-chip small"><Icon name="spin" size={36} /></div>
     <p class="prompt-card">{s.prompt}</p>
     {#if iAmSpinner}
       {#if !s.spinner_done}
@@ -61,7 +62,7 @@
     {:else if s.spinner_done}
       <p class="status" role="status">did {partnerName} actually do it?</p>
       <div class="row">
-        <PlateButton accent="var(--accent-fruit-dove)" onAccent="var(--on-accent-fruit-dove)" on:click={() => engine.judge(game, 'didnt', otherUserId)}>not quite</PlateButton>
+        <PlateButton accent="var(--danger)" onAccent="#2a0004" on:click={() => engine.judge(game, 'didnt', otherUserId)}>not quite</PlateButton>
         <PlateButton accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" on:click={() => engine.judge(game, 'did', otherUserId)}>did it ✓</PlateButton>
       </div>
     {:else}
@@ -77,7 +78,7 @@
     display: flex; justify-content: space-between; width: 100%;
     font-family: var(--font-mono); font-size: 11px; color: var(--text-soft);
   }
-  .wheel-chip { font-size: 64px; }
+  .wheel-chip { color: var(--accent-freesia); line-height: 0; }
   .wheel-chip.small { font-size: 32px; opacity: 0.6; }
   .prompt-card { background: var(--surface); padding: 24px; font-size: 18px; width: 100%; }
   .status { color: var(--text-soft); font-size: 14px; }

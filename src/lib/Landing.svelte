@@ -53,18 +53,18 @@
 <style>
   .landing { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   .intro { color: var(--text-soft); font-size: 14px; line-height: 1.5; margin: 0; }
-  .join-row { display: flex; gap: 8px; width: 100%; }
+  .join-row { display: flex; gap: 12px; padding-right: 6px; box-sizing: border-box; width: 100%; }
   .code-input {
-    flex: 1;
+    flex: 1; min-width: 0; width: 0; border: 3px solid #000 !important;
     background: var(--surface);
     border: none;
     color: var(--text);
-    font-family: var(--font-mono);
+    font-family: var(--font-mono); font-size: 12px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-size: 16px;
+    font-size: 12px;
     padding: 14px 16px;
   }
   .code-input:focus { outline: 2px solid var(--accent-summer-green); }
-  .error { color: var(--accent-fruit-dove); font-size: 12px; font-family: var(--font-mono); margin: 0; }
+  .error { color: var(--danger); font-size: 12px; font-family: var(--font-mono); margin: 0; }
 </style>

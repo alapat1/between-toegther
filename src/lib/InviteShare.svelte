@@ -46,7 +46,7 @@
 <style>
   .share { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }
   .label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin: 0; }
-  .code { font-family: var(--font-mono); font-size: 40px; letter-spacing: 0.25em; margin: 0; }
+  .code { font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.25em; margin: 0; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
   button { background: var(--surface-2); color: var(--text); border: none; padding: 12px 16px; font-family: var(--font-display); font-weight: 700; font-size: 13px; cursor: pointer; }
   button.primary { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }

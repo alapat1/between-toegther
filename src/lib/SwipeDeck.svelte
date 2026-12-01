@@ -207,11 +207,11 @@
     justify-content: center; text-align: center; padding: 20px; font-family: var(--font-body); font-size: 16px;
   }
   .overlay { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); padding: 10px 14px; pointer-events: none; }
-  .deck-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .deck-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
   .deck-sub { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--text-soft); }
   .lean {
     position: absolute; top: 16px; font-family: var(--font-display); font-weight: 800;
-    text-transform: uppercase; font-size: 18px; padding: 6px 12px; pointer-events: none;
+    text-transform: uppercase; font-size: 14px; padding: 6px 12px; pointer-events: none;
   }
   .like-lean { left: 12px; background: var(--accent-summer-green); color: var(--on-accent-summer-green); transform: rotate(-8deg); }
   .pass-lean { right: 12px; background: var(--surface-2); color: var(--text); transform: rotate(8deg); }

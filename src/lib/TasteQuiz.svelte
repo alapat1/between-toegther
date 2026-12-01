@@ -95,7 +95,7 @@
 <style>
   .quiz { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .skip { align-self: flex-end; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; cursor: pointer; }
-  .q { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .q { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .text-input {
     background: var(--surface); border: none; color: var(--text);

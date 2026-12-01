@@ -111,19 +111,19 @@
     font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--text-soft);
   }
-  .headline { font-family: var(--font-display); font-weight: 800; font-size: 28px; }
+  .headline { font-family: var(--font-display); font-weight: 800; font-size: 18px; }
   .sub { color: var(--text-soft); font-size: 14px; }
   .pip-trace { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .pip { width: 10px; height: 10px; border-radius: 50%; }
+  .pip { width: 10px; height: 10px; border-radius: 0; }
   .pip.match { background: var(--accent-freesia); }
-  .pip.clash { background: var(--accent-fruit-dove); }
+  .pip.clash { background: var(--danger); }
   .score-row { display: flex; gap: 14px; }
   .score-cell {
     background: var(--surface); padding: 18px 28px; display: flex;
     flex-direction: column; gap: 4px; min-width: 110px;
   }
   .score-cell.won { background: var(--surface-2); box-shadow: 4px 5px 0 0 #000; }
-  .num { font-family: var(--font-display); font-weight: 800; font-size: 32px; }
+  .num { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
   .who { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--text-soft); }
   .actions { display: flex; gap: 12px; margin-top: auto; width: 100%; flex-wrap: wrap; }
   .share-btn { width: 100%; background: var(--surface-2); color: var(--text); }

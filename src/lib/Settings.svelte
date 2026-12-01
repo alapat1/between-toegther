@@ -129,7 +129,7 @@
   .select { background: var(--surface-2); color: var(--text); border: none; padding: 8px 10px; font-family: var(--font-body); font-size: 14px; }
   .settings { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
   .head { display: flex; justify-content: space-between; align-items: center; }
-  .title { font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+  .title { font-family: var(--font-display); font-weight: 800; font-size: 14px; }
   .close {
     background: var(--surface-2); border: none; color: var(--text);
     font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
@@ -159,7 +159,7 @@
     background: var(--surface); border: none; color: var(--text); text-align: left;
     font-family: var(--font-body); font-size: 14px; padding: 12px 14px; cursor: pointer;
   }
-  .row-btn.danger { color: var(--accent-fruit-dove); }
+  .row-btn.danger { color: var(--danger); }
   .space-name { font-size: 14px; }
   .code { font-family: var(--font-mono); color: var(--text-soft); }
   .fineprint { font-family: var(--font-mono); font-size: 10px; color: var(--text-soft); }

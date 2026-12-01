@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   // Build your own look from Open Peeps parts: hair, face, beard, glasses, skin,
   // hair color, clothes, background. "surprise me" rolls a random one.
   import { parseAvatar, renderer, loadRenderer } from '../engine/avatar.js';
@@ -36,7 +37,7 @@
 <div class="picker">
   <div class="top">
     <Avatar avatar={value} {id} size={96} />
-    <button type="button" class="surprise" on:click={surprise}>🎲 surprise me</button>
+    <button type="button" class="surprise" on:click={surprise}><Icon name="zap" size={18} /> surprise me</button>
   </div>
 
   <div class="tabs" role="tablist" aria-label="what to change">

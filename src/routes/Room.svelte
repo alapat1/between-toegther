@@ -495,17 +495,12 @@
     {:else}
       <button class="name-btn" on:click={startRenaming}>{room.display_name || `space ${room.code}`}</button>
     {/if}
-    <span class="presence-label">
-      {#if partner}<Avatar avatar={partner.avatar} id={partner.user_id} size={30} />{/if}
-      {#if !partner}
-        waiting for someone to join
-      {:else if partnerStatus === 'away'}
-        {partner.display_name} · away
-      {:else if partnerStatus === 'screening'}
-        {partner.display_name} · in the screening room
-      {:else}
-        {partner.display_name} · here
-      {/if}
+    <span class="presence-label" class:away={partnerStatus==='away'}>
+      <i class="dot" aria-hidden="true"></i>
+      {#if !partner}waiting…
+      {:else if partnerStatus === 'away'}away
+      {:else if partnerStatus === 'screening'}screening
+      {:else}here{/if}
     </span>
     <button class="menu-btn" aria-label="space menu" on:click={() => (menuOpen = !menuOpen)}>⋯</button>
   </div>
@@ -595,8 +590,11 @@
     <ScreeningRoom roomId={room.id} {userId} partnerId={partner?.user_id} />
   {:else}
     <Lobby
+      {partnerStatus}
       partnerPresent={!!partner}
       {partnerName}
+      me={{ name: selfOf(room.members, userId)?.display_name, avatar: selfOf(room.members, userId)?.avatar, id: userId }}
+      partner={partner ? { name: partner.display_name, avatar: partner.avatar, id: partner.user_id } : null}
       roomCode={room.code}
       onCopyInvite={copyInviteLink}
       onStartWYR={proposeWYR}
@@ -610,14 +608,17 @@
 
 <style>
   .join-card { padding: 40px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  .join-title { font-family: var(--font-display); font-weight: 800; font-size: 24px; margin: 0; line-height: 1.15; }
+  .join-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; line-height: 1.15; }
   .join-sub { color: var(--text-soft); font-size: 15px; line-height: 1.5; margin: 0; }
   .join-btn { width: 100%; background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none; padding: 16px; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; cursor: pointer; box-shadow: 5px 6px 0 0 #000; }
   .join-btn:disabled { opacity: 0.6; }
   .join-link { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
   .loading .dots::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
   @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
-  .offline-banner { background: var(--accent-fruit-dove, #c0392b); color: #fff; font-family: var(--font-mono); font-size: 11px; padding: 8px 12px; text-align: center; }
+  .presence-label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-family:var(--font-mono); font-size:9px; text-transform:uppercase; color:var(--accent-summer-green); }
+  .presence-label .dot { width:8px; height:8px; background:currentColor; display:block; }
+  .presence-label.away { color:var(--text-soft); }
+  .offline-banner { background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 11px; padding: 8px 12px; text-align: center; }
   .room-header {
     display: flex;
     align-items: center;
@@ -642,7 +643,6 @@
     font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
     letter-spacing: 0.08em; padding: 4px 8px; max-width: 50%;
   }
-  .presence-label { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .menu-btn {
     background: var(--surface); border: none; color: var(--text);
     font-size: 16px; line-height: 1; padding: 4px 10px; cursor: pointer;
@@ -658,7 +658,7 @@
     font-family: var(--font-body); font-size: 14px; padding: 12px 16px; cursor: pointer;
   }
   .menu-item:hover { background: var(--surface-2); }
-  .menu-item.danger { color: var(--accent-fruit-dove); }
+  .menu-item.danger { color: var(--danger); }
   .status { padding: 24px; color: var(--text-soft); font-family: var(--font-body); }
   .back-btn {
     margin: 12px 24px 0;

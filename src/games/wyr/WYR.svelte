@@ -109,10 +109,10 @@
   .pip {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 0;
   }
   .pip.match { background: var(--accent-freesia); }
-  .pip.clash { background: var(--accent-fruit-dove); }
+  .pip.clash { background: var(--danger); }
 
   .slam-row {
     position: relative;
@@ -122,7 +122,8 @@
 
   .slam-half {
     flex: 1;
-    border: none;
+    border: 4px solid #000;
+    box-shadow: 4px 4px 0 0 #000;
     color: var(--text);
     background: var(--surface);
     font-family: var(--font-body);
@@ -132,8 +133,8 @@
     cursor: pointer;
     transition: flex 0.35s cubic-bezier(0.2, 1.1, 0.3, 1), background 0.2s;
   }
-  .slam-half.a { border-top: 4px solid var(--accent-blue-atoll); }
-  .slam-half.b { border-top: 4px solid var(--accent-fruit-dove); }
+  .slam-half.a { border-color: var(--accent-blue-atoll); }
+  .slam-half.b { border-color: var(--accent-fruit-dove); }
   .slam-half.chosen { flex: 1.6; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
   .slam-half.b.chosen { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove, #fff); }
   .slam-half.waiting { flex: 0.5; opacity: 0.5; }
@@ -148,6 +149,7 @@
     font-family: var(--font-display);
     font-size: 12px;
     padding: 6px 12px;
+    border: 3px solid #000;
     z-index: 2;
   }
 
@@ -159,9 +161,9 @@
   }
 
   .reveal { text-align: center; }
-  .reveal-label { font-family: var(--font-display); font-size: 22px; font-weight: 800; }
+  .reveal-label { font-family: var(--font-display); font-size: 14px; }
   .reveal.match .reveal-label { color: var(--accent-freesia); }
-  .reveal:not(.match) .reveal-label { color: var(--accent-fruit-dove); }
+  .reveal:not(.match) .reveal-label { color: var(--accent-orange-pop); }
   .reveal-choices { font-size: 13px; color: var(--text-soft); margin: 8px 0 20px; }
 
   .ready-btn {
@@ -171,7 +173,7 @@
     letter-spacing: 0.02em;
     background: var(--accent-summer-green);
     color: var(--on-accent-summer-green);
-    border: none;
+    border: 3px solid #000;
     padding: 14px 28px;
     cursor: pointer;
     box-shadow: 5px 6px 0 0 #000;

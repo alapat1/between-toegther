@@ -36,7 +36,7 @@
   .howto { position: fixed; inset: 0; z-index: 40; background: rgba(16, 13, 12, 0.92); display: flex; align-items: center; justify-content: center; padding: 24px; }
   .card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
   .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-soft); margin: 0; }
-  h2 { font-family: var(--font-display); font-size: 30px; margin: 0; }
+  h2 { font-family: var(--font-display); font-size: 16px; margin: 0; }
   ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--text); font-size: 16px; line-height: 1.45; }
   .extra { color: var(--accent-blue-atoll); font-size: 14px; margin: 0; }
 </style>

@@ -28,19 +28,20 @@
 <style>
   .plate {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.02em;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--on-accent);
     background: var(--accent);
-    border: none;
+    border: 3px solid #000;
     border-radius: var(--radius);
-    padding: 14px 22px;
+    padding: 13px 18px;
     cursor: pointer;
     box-shadow: var(--plate-shadow-x) var(--plate-shadow-y) 0 0 #000;
     transform: translate(0, 0);
-    transition: transform 90ms ease, box-shadow 90ms ease;
+    transition: transform 60ms steps(2), box-shadow 60ms steps(2);
   }
 
   .plate.pressed {

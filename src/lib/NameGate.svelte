@@ -43,7 +43,7 @@
 
 <style>
   .gate { padding: 32px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  h2 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+  h2 { font-family: var(--font-display); font-size: 16px; margin: 0; }
   .name-input {
     width: 100%;
     background: var(--surface);
@@ -55,5 +55,5 @@
   }
   .name-input:focus { outline: 2px solid var(--accent-blue-atoll); }
   .sub { color: var(--text-soft); font-size: 14px; margin: -6px 0 0; }
-  .error { color: var(--accent-fruit-dove); font-size: 12px; font-family: var(--font-mono); margin: 0; }
+  .error { color: var(--danger); font-size: 12px; font-family: var(--font-mono); margin: 0; }
 </style>

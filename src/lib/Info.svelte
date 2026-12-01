@@ -45,12 +45,12 @@
 <style>
   .info { position: fixed; inset: 0; z-index: 35; background: var(--bg); overflow-y: auto; padding: 20px max(24px, calc((100vw - 480px) / 2 + 24px)) 48px; display: flex; flex-direction: column; gap: 14px; }
   .head { display: flex; justify-content: space-between; align-items: center; }
-  .title { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 0; }
+  .title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; }
   .close { background: none; border: none; color: var(--accent-blue-atoll); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
   .tabs { display: flex; gap: 6px; }
   .tabs button { flex: 1; background: var(--surface); color: var(--text-soft); border: none; padding: 10px 0; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; }
   .tabs button.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent-blue-atoll); }
   .item { background: var(--surface); padding: 14px 16px; }
-  h3 { font-family: var(--font-display); font-size: 15px; margin: 0 0 6px; }
+  h3 { font-family: var(--font-display); font-size: 14px; margin: 0 0 6px; }
   p { color: var(--text-soft); font-size: 14px; line-height: 1.55; margin: 0; }
 </style>

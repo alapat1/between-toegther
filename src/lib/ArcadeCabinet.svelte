@@ -88,7 +88,7 @@
     font-family: var(--font-display);
     font-weight: 800;
     text-transform: uppercase;
-    font-size: 18px;
+    font-size: 14px;
     color: var(--cab-accent);
     /* midground plate the dials overlap below (D1) */
     margin-bottom: -6px;
@@ -97,6 +97,6 @@
   .dial-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); flex: 1; }
   .dial-readout { font-family: var(--font-mono); font-size: 12px; min-width: 60px; text-align: right; }
   .ready-lights { display: flex; gap: 18px; }
-  .light { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); }
+  .light { width: 10px; height: 10px; border-radius: 0; background: var(--surface-2); }
   .light.on { background: var(--accent-summer-green); }
 </style>
