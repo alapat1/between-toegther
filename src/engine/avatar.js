@@ -7,12 +7,7 @@
 //   "🦊|2"                legacy emoji tile (still rendered for older profiles)
 import { writable } from 'svelte/store';
 
-export const STYLES = [
-  { id: 'lo', label: 'portrait' },
-  { id: 'no', label: 'sketch' },
-  { id: 'op', label: 'peeps' },
-  { id: 'px', label: 'pixel' }
-];
+export const STYLES = [{ id: 'op', label: 'peeps' }];
 
 /**
  * The renderer (DiceBear) is loaded on demand. `renderer` is null until it has
@@ -33,7 +28,7 @@ export function randomSeed() {
 }
 
 export const formatAvatar = (styleId, seed) => `db:${styleId}:${seed}`;
-export const randomAvatar = () => formatAvatar(STYLES[Math.floor(Math.random() * STYLES.length)].id, randomSeed());
+export const randomAvatar = () => formatAvatar('op', randomSeed());
 
 // ---- legacy emoji tiles ----
 export const EMOJIS = ['🦊', '🐼', '🐙', '🦄', '🐸', '🦉', '🐯', '🐳', '🌵', '🍉', '🎧', '🚀'];
@@ -63,5 +58,5 @@ export function parseAvatar(avatar, fallbackId = '') {
     if (emojiIdx >= 0 && colorIdx >= 0 && colorIdx < COLORS.length) return { kind: 'emoji', emoji: EMOJIS[emojiIdx], ...COLORS[colorIdx] };
   }
   const seed = String(fallbackId || 'guest').replace(/[^a-z0-9]/gi, '').slice(0, 8) || 'guest';
-  return { kind: 'db', style: 'lo', seed };
+  return { kind: 'db', style: 'op', seed };
 }
