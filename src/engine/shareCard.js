@@ -12,7 +12,7 @@ function loadImage(src) {
 // Draw one avatar: DiceBear SVG (pre-loaded) or the legacy emoji tile.
 function tile(ctx, x, y, size, person, img) {
   const a = parseAvatar(person.avatar, person.id);
-  if (a.kind === 'db' && img) { ctx.drawImage(img, x, y, size, size); return; }
+  if (a.kind !== 'emoji' && img) { ctx.drawImage(img, x, y, size, size); return; }
   ctx.fillStyle = resolve(a.bg || 'var(--surface-2)');
   ctx.fillRect(x, y, size, size);
   if (a.kind !== 'emoji') return;
@@ -68,7 +68,7 @@ export function drawShareCard({ title, headline, sub, me, them }, imgs = []) {
 
 export async function shareCard(data) {
   const r = await loadRenderer();
-  const uriOf = (p) => { const a = parseAvatar(p.avatar, p.id); return a.kind === 'db' && r ? r.render(a.style, a.seed) : null; };
+  const uriOf = (p) => { const a = parseAvatar(p.avatar, p.id); return a.kind !== 'emoji' && r ? r.renderAvatar(a) : null; };
   const imgs = await Promise.all([data.me, data.them].map((p) => (uriOf(p) ? loadImage(uriOf(p)) : null)));
   const canvas = drawShareCard(data, imgs);
   const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));

@@ -6,6 +6,7 @@
 //   "db:<style>:<seed>"   current, e.g. "db:lo:k3j9x2ab"
 //   "🦊|2"                legacy emoji tile (still rendered for older profiles)
 import { writable } from 'svelte/store';
+import { encodeParts, decodeParts, randomParts } from './avatarParts.js';
 
 export const STYLES = [{ id: 'op', label: 'peeps' }];
 
@@ -28,7 +29,7 @@ export function randomSeed() {
 }
 
 export const formatAvatar = (styleId, seed) => `db:${styleId}:${seed}`;
-export const randomAvatar = () => formatAvatar('op', randomSeed());
+export const randomAvatar = () => encodeParts(randomParts());
 
 // ---- legacy emoji tiles ----
 export const EMOJIS = ['🦊', '🐼', '🐙', '🦄', '🐸', '🦉', '🐯', '🐳', '🌵', '🍉', '🎧', '🚀'];
@@ -43,10 +44,14 @@ export const COLORS = [
 function hash(str) { let h = 0; for (const c of String(str || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
 /**
- * -> { kind: 'db', style, seed }  or  { kind: 'emoji', emoji, bg, fg }
+ * -> { kind: 'dc', parts } | { kind: 'db', style, seed }  or  { kind: 'emoji', emoji, bg, fg }
  * Nothing chosen yet -> a stable DiceBear default derived from the user id.
  */
 export function parseAvatar(avatar, fallbackId = '') {
+  if (avatar && avatar.startsWith('dc:')) {
+    const parts = decodeParts(avatar);
+    if (parts) return { kind: 'dc', parts };
+  }
   if (avatar && avatar.startsWith('db:')) {
     const [, style, seed] = avatar.split(':');
     if (style && seed) return { kind: 'db', style, seed };

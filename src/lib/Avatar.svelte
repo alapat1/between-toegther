@@ -5,12 +5,12 @@
   export let id = '';         // fallback seed
   export let size = 28;
   $: a = parseAvatar(avatar, id);
-  $: uri = a.kind === 'db' && $renderer ? $renderer.render(a.style, a.seed) : null;
+  $: uri = a.kind !== 'emoji' && $renderer ? $renderer.renderAvatar(a) : null;
 </script>
 
-{#if a.kind === 'db' && uri}
+{#if a.kind !== 'emoji' && uri}
   <img class="avatar" src={uri} width={size} height={size} alt="" aria-hidden="true" draggable="false" />
-{:else if a.kind === 'db'}
+{:else if a.kind !== 'emoji'}
   <span class="avatar ph" style="width: {size}px; height: {size}px;" aria-hidden="true"></span>
 {:else}
   <span class="avatar emoji" style="--size: {size}px; background: {a.bg}; color: {a.fg};" aria-hidden="true">{a.emoji}</span>
