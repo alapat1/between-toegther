@@ -32,7 +32,7 @@
     box-shadow: 5px 6px 0 0 #000;
     animation: toast-in 0.25s cubic-bezier(0.2, 1.1, 0.3, 1);
   }
-  .toast.error { border-left: 3px solid var(--accent-fruit-dove); }
+  .toast.error { border-left: 3px solid var(--danger); }
   .toast.success { border-left: 3px solid var(--accent-summer-green); }
   @keyframes toast-in {
     from { transform: translateY(12px); opacity: 0; }

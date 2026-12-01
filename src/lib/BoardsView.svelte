@@ -100,7 +100,7 @@
   .board-chip.on { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
   .status { color: var(--text-soft); font-family: var(--font-body); font-size: 14px; }
   .empty { background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
-  .empty-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .empty-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
   .empty-sub { color: var(--text-soft); font-size: 13px; line-height: 1.5; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .item { background: var(--surface); }
