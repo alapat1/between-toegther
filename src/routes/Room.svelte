@@ -4,8 +4,8 @@
   import Lobby from '../lib/Lobby.svelte';
   import WYR from '../games/wyr/WYR.svelte';
   import TOD from '../games/tod/TOD.svelte';
-  import Spin from '../games/spin/Spin.svelte';
   import FingerSmash from '../games/fingersmash/FingerSmash.svelte';
+  import BoardGame from '../games/board/BoardGame.svelte';
   import ScreeningRoom from '../lib/ScreeningRoom.svelte';
   import Settings from '../lib/Settings.svelte';
   import Recap from '../lib/Recap.svelte';
@@ -29,8 +29,9 @@
   import History from '../lib/History.svelte';
   import Info from '../lib/Info.svelte';
   import * as todEngine from '../games/tod/engine.js';
-  import * as spinEngine from '../games/spin/engine.js';
   import * as fsEngine from '../games/fingersmash/engine.js';
+  import * as boardEngine from '../games/board/engine.js';
+  import { isBoard } from '../games/board/rules.js';
 
 
   export let code;
@@ -73,7 +74,7 @@
   $: myView = game ? 'game' : screeningOpen ? 'screening' : 'lobby';
   $: if (presence) presence.setStatus(myView);
   // These screens take over the whole phone, so banners and the menu float above them.
-  const FULL = ['wyr', 'tod'];
+  const FULL = ['wyr', 'tod', 'fs', 'ttt', 'c5', 'dots'];
   $: onStage = (FULL.includes(game?.game_type) || (!game && FULL.includes(recap?.game_type))) && !settingsOpen;
   // Attach where-we-were context to every logged error.
   $: setErrorContext({ roomId: room?.id || null, gameType: game?.game_type || null, view: myView });
@@ -183,6 +184,9 @@
   // Fires on every game_invites change for this room — including from the
   // OTHER partner's device. Has to check for a newly-started game too, not
   // just re-fetch the pending invite.
+  // A slow answer can arrive after a newer one: keep whichever is further along.
+  const newest = (row) => (row && game && row.id === game.id && row.version < game.version ? game : row);
+
   async function reloadInviteAndGame() {
     if (!room) return;
     const activeGame = await reconcileActiveGame(room.id);
@@ -194,7 +198,7 @@
         if (game.game_type === 'wyr') await loadMoves();
         rewireGameSubscription();
       } else {
-        game = activeGame;
+        game = newest(activeGame);
       }
     } else {
       const prevId = game?.id;
@@ -263,7 +267,7 @@
 
     const subscribedGameId = game.id;
     unsubGame = subscribeToGame(game.id, async () => {
-      game = await reconcileActiveGame(room.id);
+      game = newest(await reconcileActiveGame(room.id));
       if (!game) {
         await handleGameGone(subscribedGameId);
         invite = await fetchActiveInvite(room.id);
@@ -326,7 +330,7 @@
       return { prompts, pips: [], totalRounds: rounds };
     }
     if (gameType === 'tod') return todEngine.initialState(config.theme, rounds, config.firstTurnUserId, config.chooserUserId, config.mode || 'self', config.place || 'together');
-    if (gameType === 'spin') return spinEngine.initialState(rounds, config.firstSpinnerId);
+    if (isBoard(gameType)) return boardEngine.initialState(gameType, rounds, config.firstTurnUserId, config.otherUserId, config.mode);
     return fsEngine.initialState(rounds);
   }
 
@@ -350,11 +354,9 @@
   function proposeTOD(rounds, theme, mode = 'self', place = 'together') {
     proposeGame('tod', rounds, { theme, mode, place, firstTurnUserId: userId, chooserUserId: partner?.user_id });
   }
-  function proposeSpin(rounds) {
-    proposeGame('spin', rounds, { firstSpinnerId: userId });
-  }
-  function proposeFS(rounds) {
-    proposeGame('fs', rounds, {});
+  // The person who's asked starts: a small thank-you for saying yes.
+  function proposeBoard(type, rounds, mode = 'classic') {
+    proposeGame(type, rounds, { mode, firstTurnUserId: partner?.user_id, otherUserId: userId });
   }
 
   let answeringInvite = false;
@@ -441,10 +443,6 @@
     window.location.hash = '';
   }
 
-  function editTaste() {
-    settingsOpen = false;
-    openScreening();
-  }
 
   function startRenaming() {
     nameDraft = room.display_name || '';
@@ -572,7 +570,6 @@
       onProfileChanged={reloadMembers}
       onOpenInfo={(sec) => (infoSection = sec)}
       onClose={() => (settingsOpen = false)}
-      onEditTaste={editTaste}
       onSwitchSpace={switchSpace}
       onLeaveRoom={doLeaveRoom}
     />
@@ -586,10 +583,16 @@
       <TOD {game} {userId} partnerId={partner?.user_id} {partnerName}
         myAvatar={myself?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
     {/key}
-  {:else if game && game.game_type === 'spin'}
-    <Spin {game} {userId} partnerId={partner?.user_id} {partnerName} />
+  {:else if game && isBoard(game.game_type)}
+    {#key game.id}
+      <BoardGame {game} {userId} partnerId={partner?.user_id} {partnerName}
+        myAvatar={myself?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
+    {/key}
   {:else if game && game.game_type === 'fs'}
-    <FingerSmash {game} {userId} partnerId={partner?.user_id} {partnerName} />
+    {#key game.id}
+      <FingerSmash {game} {userId} partnerId={partner?.user_id} {partnerName}
+        myAvatar={myself?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
+    {/key}
   {:else if recap}
     <Recap
       game={recap}
@@ -614,12 +617,9 @@
       me={{ name: selfOf(room.members, userId)?.display_name, avatar: selfOf(room.members, userId)?.avatar, id: userId }}
       partner={partner ? { name: partner.display_name, avatar: partner.avatar, id: partner.user_id } : null}
       roomCode={room.code}
-      onCopyInvite={copyInviteLink}
       onStartWYR={proposeWYR}
       onStartTOD={proposeTOD}
-      onStartSpin={proposeSpin}
-      onStartFS={proposeFS}
-      onOpenScreeningRoom={openScreening}
+      onStartBoard={proposeBoard}
     />
     {/key}
   {/if}

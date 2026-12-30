@@ -15,6 +15,9 @@ export async function joinRoomByCode(code) {
   return { ok: true, room: data };
 }
 
+// Games we no longer offer. Finished ones still show in past games.
+export const isRetired = (type) => type === 'spin';
+
 export async function reconcileActiveGame(roomId) {
   // Runs on load and on wake (see channel re-subscribe below) — finds
   // whatever game is actually live for this room instead of trusting
@@ -30,6 +33,11 @@ export async function reconcileActiveGame(roomId) {
     .limit(1)
     .maybeSingle();
   if (error) return null;
+  if (data && isRetired(data.game_type)) {
+    // An open one would block the space: only one game can run at a time.
+    await guardedWrite('game_sessions', data.id, () => ({ ended_at: new Date().toISOString() }));
+    return null;
+  }
   return data;
 }
 

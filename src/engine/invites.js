@@ -4,6 +4,7 @@
 // both partners propose at once, the second insert fails and the sender
 // just picks up the first invite as an incoming one instead of racing.
 import { sb } from './supabase.js';
+import { isRetired } from './session.js';
 import { catchUpOnSubscribe } from './connection.js';
 
 // An invite sent while they're away should still be there when they open the
@@ -63,7 +64,7 @@ export async function fetchActiveInvite(roomId) {
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (data && isExpired(data)) {
+  if (data && (isExpired(data) || isRetired(data.game_type))) {
     await expireInvite(data.id);
     return null;
   }

@@ -1,8 +1,8 @@
 <script>
   // First-time rules card for each game (and reopenable from the menu).
   import PlateButton from './PlateButton.svelte';
-  export let type;      // 'wyr' | 'tod' | 'spin' | 'fs'
-  export let mode = ''; // tod: 'self' | 'dealer'
+  export let type;      // the game's id, see RULES
+  export let mode = ''; // the variant being played, if the game has any
   export let onClose;
 
   const RULES = {
@@ -13,11 +13,13 @@
       'You each get one free pass. After that, refusing means they set you a forfeit.',
       '“Too far” is always free. You get a gentler card, no questions asked.',
       'The other person decides if they believe you, or if the dare counts. The cards get bolder as you go.'] },
-    spin: { title: 'Spin the wheel', steps: ['The spinner spins for a truth or dare prompt.', 'Do it, then tap “i did it”. You can skip a prompt you don’t want.', 'The other person decides if it counts — a point if it does. Then you swap.'] },
-    fs: { title: 'Finger smash', steps: ['Tap ready together. A short countdown starts the round.', 'Tap the big button as fast as you can for 30 seconds.', 'Most taps wins the round. Play a few rounds for the match.'] }
+    ttt: { title: 'Tic-tac-toe', steps: ['Take turns to chalk a mark in an empty square.', 'Three in a row wins the round: across, down or corner to corner.', 'You take turns to start. Most rounds wins.'] },
+    c5: { title: 'Connect 5', steps: ['Tap a column to drop your disc in. Hold and slide to aim first.', 'Five in a row wins the round: across, down or slanted.', 'You take turns to start. Most rounds wins.'] },
+    dots: { title: 'Dots and boxes', steps: ['Take turns to draw a line between two dots.', 'Draw the fourth side of a box and you move in, then go again.', 'When every box is taken, whoever has the most wins the round.', 'Careful with the third side: it hands the box over.'] },
+    fs: { title: 'Finger smash', steps: ['Tap ready together. A 3, 2, 1 starts the round.', 'Tap anywhere, as fast as you can, for 30 seconds. Use as many fingers as you like.', 'Pull ahead and your side takes over the screen. You’ll see their taps land too.', 'Most taps wins the round. Most rounds wins the match, and total taps settle a tie.'] }
   };
   $: info = RULES[type] || RULES.wyr;
-  $: extra = type === 'tod' ? (mode === 'dealer' ? 'In this game, you choose truth or dare for each other.' : 'In this game, you each choose your own.') : '';
+  $: extra = type === 'tod' ? (mode === 'dealer' ? 'In this game, you choose truth or dare for each other.' : 'In this game, you each choose your own.') : type === 'ttt' && mode === 'fade' ? 'Fading rules: you keep three marks. Your fourth rubs out your oldest, which goes faint first.' : '';
 </script>
 
 <svelte:window on:keydown={(e) => e.key === 'Escape' && onClose()} />

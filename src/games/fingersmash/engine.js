@@ -19,7 +19,8 @@ export function initialState(totalRounds) {
     readyTaps: {},
     roundStartedAt: null,
     taps: {},
-    scores: {}
+    scores: {}, // taps over the whole match
+    rounds: []  // [{ userId: taps }] for every finished round
   };
 }
 
@@ -42,15 +43,39 @@ export async function tapReady(game, userId, partnerId) {
   });
 }
 
+// The anchor is written by the phone that tapped ready second, on ITS clock. If
+// ours disagrees by more than any network delay could explain, count from the
+// moment we saw the round start instead, or the two rounds would run offset.
+const seenAt = new Map(); // roundStartedAt -> our own time for it
+export function noticeStart(startedAt, now = Date.now()) {
+  if (!startedAt) return;
+  anchor({ roundStartedAt: startedAt });
+  if (seenAt.has(startedAt)) return;
+  const said = new Date(startedAt).getTime();
+  const gap = now - said;
+  seenAt.clear();
+  seenAt.set(startedAt, gap < -300 || gap > 1800 ? now - 250 : said);
+  // kept for a reload in the middle of the round
+  try { sessionStorage.setItem('fs-start', JSON.stringify([startedAt, seenAt.get(startedAt)])); } catch (e) { /* private mode */ }
+}
+function anchor(state) {
+  const at = state.roundStartedAt;
+  if (!seenAt.has(at)) {
+    try { const [k, v] = JSON.parse(sessionStorage.getItem('fs-start')); if (k === at) seenAt.set(at, v); } catch (e) { /* nothing kept */ }
+    if (!seenAt.has(at)) return new Date(at).getTime();
+  }
+  return seenAt.get(at);
+}
+
 export function msUntilPlay(state) {
   if (!state.roundStartedAt) return null;
-  const elapsed = Date.now() - new Date(state.roundStartedAt).getTime();
+  const elapsed = Date.now() - anchor(state);
   return COUNTDOWN_MS - elapsed;
 }
 
 export function msLeftInRound(state) {
   if (!state.roundStartedAt) return null;
-  const elapsed = Date.now() - new Date(state.roundStartedAt).getTime() - COUNTDOWN_MS;
+  const elapsed = Date.now() - anchor(state) - COUNTDOWN_MS;
   return ROUND_DURATION_MS - elapsed;
 }
 
@@ -87,15 +112,27 @@ export async function endRound(game) {
     for (const [uid, count] of Object.entries(current.state.taps || {})) {
       scores[uid] = (scores[uid] || 0) + count;
     }
+    const ids = Object.keys({ ...current.state.readyTaps, ...current.state.taps });
+    const rounds = [...(current.state.rounds || []), Object.fromEntries(ids.map((id) => [id, current.state.taps?.[id] || 0]))];
     const nextRound = current.state.round + 1;
     if (nextRound >= current.state.totalRounds) {
       // ended_at releases unique_active_game_per_room — without it a finished
       // game blocks its room forever (every re-entry reconciles back into it).
-      return { phase: 'ended', ended_at: new Date().toISOString(), state: { ...current.state, scores, phase: 'ended' } };
+      return { phase: 'ended', ended_at: new Date().toISOString(), state: { ...current.state, scores, rounds, phase: 'ended' } };
     }
     return {
       phase: 'ready_gate',
-      state: { ...current.state, scores, round: nextRound, readyTaps: {}, roundStartedAt: null, taps: {}, phase: 'ready_gate' }
+      state: { ...current.state, scores, rounds, round: nextRound, readyTaps: {}, roundStartedAt: null, taps: {}, phase: 'ready_gate' }
     };
   }, { maxAttempts: 15 });
+}
+
+/** Who is ahead: rounds won first, total taps to split a tie. lead > 0 means me. */
+export function standing(state, me, them) {
+  const rounds = (state.rounds || []).map((r) => ({ mine: r[me] || 0, theirs: r[them] || 0 }));
+  const won = rounds.filter((r) => r.mine > r.theirs).length;
+  const lost = rounds.filter((r) => r.theirs > r.mine).length;
+  const mine = state.scores?.[me] || 0;
+  const theirs = state.scores?.[them] || 0;
+  return { rounds, won, lost, mine, theirs, lead: won - lost || mine - theirs };
 }

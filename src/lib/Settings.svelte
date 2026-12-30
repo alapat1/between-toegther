@@ -1,6 +1,6 @@
 <script>
   // Device + profile settings. Deliberately small: name (shared, Supabase),
-  // haptics/motion (device-local, prefs.js), taste re-entry, space info.
+  // haptics/motion (device-local, prefs.js), space info.
   import { sb } from '../engine/supabase.js';
   import { hapticsEnabled, soundEnabled, musicEnabled, reducedMotion, textScale, buzz } from '../engine/prefs.js';
   import { installPrompt, isStandalone } from '../engine/connection.js';
@@ -23,7 +23,6 @@
     installPrompt.set(null);
   }
   export let onClose;
-  export let onEditTaste; // () => void — opens the Screening Room taste quiz
   export let onSwitchSpace; // () => void
   export let onLeaveRoom; // () => void
 
@@ -105,11 +104,6 @@
     {#if $installPrompt && !isStandalone()}
       <button class="row-btn" on:click={installApp}>Install on this phone →</button>
     {/if}
-  </div>
-
-  <div class="section">
-    <p class="label">Screening room</p>
-    <button class="row-btn" on:click={onEditTaste}>Edit your taste →</button>
   </div>
 
   <div class="section">

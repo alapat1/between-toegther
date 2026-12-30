@@ -12,6 +12,7 @@
   export let roundPresets = [6, 12, 20];
   export let showHeatDial = false;
   export let showModeToggle = false; // truth or dare: who picks truth/dare
+  export let modes = null; // [[id, name, what it does], …] for games with variants
   export let partnerPresent = false;
   export let partnerName = 'the other player';
   export let onBack = () => {};
@@ -21,7 +22,7 @@
   let heat = 1; // 0=casual .. 3=unfiltered
   const heatLabels = ['casual', 'playful', 'romantic', 'unfiltered'];
   const heatNotes = ['Light and silly. Stays that way.', 'Starts easy, ends a bit wild.', 'Starts sweet, ends flirty.', 'Starts deep, ends spicy. Adults only.'];
-  let mode = 'self'; // 'self' | 'dealer'
+  let mode = modes ? modes[0][0] : 'self'; // truth or dare: 'self' | 'dealer'
   const PLACES = [['together', 'Same room'], ['call', 'On a call'], ['text', 'Just texting']];
   let place = 'together'; // decides which cards make sense, and whether answers are typed
 
@@ -39,6 +40,14 @@
     <input id="rounds" type="range" min={roundPresets[0]} max={roundPresets[roundPresets.length - 1]} step="1" bind:value={rounds} />
     <span class="dial-readout">{rounds}</span>
   </div>
+
+  {#if modes}
+    <div class="mode-row" role="group" aria-label="rules">
+      {#each modes as [id, name, note]}
+        <button type="button" class="mode-opt" class:active={mode === id} aria-pressed={mode === id} on:click={() => (mode = id)}><strong>{name}</strong><span>{note}</span></button>
+      {/each}
+    </div>
+  {/if}
 
   {#if showHeatDial}
     <div class="dial-row">

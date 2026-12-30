@@ -99,11 +99,11 @@ for (const [t, tier] of ['easy', 'fun', 'wild', 'spicy'].entries()) for (let i =
 }
 
 // ---------- engines under test ----------
-const { startGame } = await import('../src/engine/session.js');
+const { startGame, reconcileActiveGame } = await import('../src/engine/session.js');
 const fs = await import('../src/games/fingersmash/engine.js');
+const board = await import('../src/games/board/engine.js');
 const wyr = await import('../src/games/wyr/engine.js');
 const tod = await import('../src/games/tod/engine.js');
-const spin = await import('../src/games/spin/engine.js');
 
 const A = 'user-A';
 const B = 'user-B';
@@ -150,6 +150,8 @@ await test('Finger Smash: full 2-round match, taps scored once, game ends', asyn
   assert.equal(s.phase, 'ended');
   assert.deepEqual([s.scores[A], s.scores[B]], [30, 14], 'no double-scoring, no leaked straggler taps');
   assert.ok(game(id).ended_at, 'ended_at set so the room is freed');
+  assert.deepEqual(s.rounds, [{ [A]: 15, [B]: 7 }, { [A]: 15, [B]: 7 }], 'every round is remembered');
+  assert.deepEqual([fs.standing(s, A, B).won, fs.standing(s, B, A).lead], [2, -2]);
 });
 
 await test('Would You Rather: both pick (A=0 must work), both confirm -> advances once, ends', async (room) => {
@@ -270,44 +272,7 @@ await test('Truth or Dare: no card comes back, across games and spaces, until th
   db.game_sessions.length = before;
 });
 
-await test('Spin: spinner rotates, only judge awards a point, double taps safe, ends', async (room) => {
-  const { game: g0 } = await startGame(room, 'spin', 3, spin.initialState(3, A));
-  const id = g0.id;
-  const spinners = [];
-  for (let round = 0; round < 3; round++) {
-    const s0 = game(id).state;
-    spinners.push(s0.spinner_id);
-    const other = s0.spinner_id === A ? B : A;
-    await Promise.all([spin.spin(snap(id)), spin.spin(snap(id))]);
-    assert.equal(game(id).state.phase, 'prompt');
-    assert.equal(game(id).state.usedPrompts.length, round + 1, 'double spin must not burn two prompts');
-    await spin.judge(snap(id), 'did', other); // too early: spinner hasn't said done
-    assert.equal(game(id).state.phase, 'prompt', 'judge cannot jump the gun');
-    await Promise.all([spin.markSpinnerDone(snap(id)), spin.markSpinnerDone(snap(id))]);
-    await Promise.all([spin.judge(snap(id), 'did', other), spin.judge(snap(id), 'did', other)]);
-  }
-  assert.deepEqual(spinners, [A, B, A]);
-  assert.equal(game(id).state.phase, 'ended');
-  assert.deepEqual([game(id).state.scores[A], game(id).state.scores[B]], [2, 1], 'one point per round, no doubles');
-  assert.ok(game(id).ended_at);
-});
 
-await test('Spin: skipping a prompt advances the round with no point, only before "i did it"', async (room) => {
-  const { game: g0 } = await startGame(room, 'spin', 3, spin.initialState(3, A));
-  const id = g0.id;
-  await spin.spin(snap(id));
-  await spin.markSpinnerDone(snap(id));
-  await spin.skipPrompt(snap(id), B);
-  assert.equal(game(id).state.round, 0, 'cannot skip after "i did it"');
-  // fresh round: skip works
-  const { game: g1 } = await startGame(room + '-b', 'spin', 3, spin.initialState(3, A));
-  await spin.spin(snap(g1.id));
-  await Promise.all([spin.skipPrompt(snap(g1.id), B), spin.skipPrompt(snap(g1.id), B)]);
-  const st = game(g1.id).state;
-  assert.equal(st.round, 1, 'advanced exactly once');
-  assert.equal(st.spinner_id, B, 'spinner rotates');
-  assert.deepEqual(st.scores, {}, 'no points for a skip');
-});
 
 await test('stress: 30 simultaneous tap flushes are ALL counted, none dropped', async (room) => {
   const { game: g0 } = await startGame(room, 'fs', 1, fs.initialState(1));
@@ -317,6 +282,58 @@ await test('stress: 30 simultaneous tap flushes are ALL counted, none dropped', 
   const results = await Promise.all(Array.from({ length: 30 }, (_, i) => fs.flushTaps(snap(id), i % 2 ? A : B, 1)));
   assert.equal(results.filter((r) => !r.ok).length, 0, 'no flush fails');
   assert.equal((game(id).state.taps[A] || 0) + (game(id).state.taps[B] || 0), 30, 'every tap counted');
+});
+
+await test('board games: turns are enforced, and double taps or races play one move', async (room) => {
+  for (const [kind, one, two, three] of [['ttt', 4, 0, 8], ['c5', 3, 3, 3], ['dots', 0, 9, 20]]) {
+    const { game: g0 } = await startGame(room + kind, kind, 3, board.initialState(kind, 3, A, B)); const id = g0.id;
+    await board.play(snap(id), B, one); assert.equal(game(id).state.moves.length, 0, 'not your turn');
+    const old = snap(id);
+    await Promise.all([board.play(old, A, one), board.play(old, A, two), board.play(old, A, one)]);
+    assert.equal(game(id).state.moves.length, 1, kind + ': one tap, one move');
+    await board.play(old, B, three); assert.equal(game(id).state.moves.length, 1, 'a move aimed at an old board is dropped');
+    await board.play(snap(id), B, three); assert.equal(game(id).state.moves.length, 2);
+    await board.play(snap(id), A, 999); assert.equal(game(id).state.moves.length, 2, 'illegal');
+  }
+});
+
+await test('board games: a full match on every board, both phones pressing next, ends once', async (room) => {
+  for (const [kind, mode] of [['ttt', 'classic'], ['ttt', 'fade'], ['c5', 'classic'], ['dots', 'classic']]) {
+    const { game: g0 } = await startGame(room + kind + mode, kind, 3, board.initialState(kind, 3, A, B, mode)); const id = g0.id;
+    const starts = [];
+    for (let guard = 0; guard < 900 && !game(id).ended_at; guard++) {
+      const s = game(id).state;
+      if (s.phase === 'round_over') { const r = s.round; await Promise.all([board.next(snap(id)), board.next(snap(id))]); if (!game(id).ended_at) assert.equal(game(id).state.round, r + 1, 'one step only'); continue; }
+      const v = board.look(s); if (!s.moves.length) starts.push(s.first);
+      const all = Array.from({ length: 60 }, (_, i) => i).filter((m) => board.canPlay(s, s.players[v.turn], m, v));
+      await board.play(snap(id), s.players[v.turn], all[Math.floor(Math.random() * all.length)]);
+    }
+    const s = game(id).state; const t = board.tally(s);
+    assert.ok(game(id).ended_at, kind + ' finished'); assert.equal(s.phase, 'ended'); assert.ok(t.settled); assert.equal(starts.length, s.results.length);
+    assert.ok(starts.every((f, i) => f === i % 2), 'they take turns to start');
+    assert.equal(board.score(s, A).lead + board.score(s, B).lead, 0);
+  }
+}, 60000);
+
+await test('a left-over spin game no longer blocks a space', async (room) => {
+  const { game: old } = await startGame(room, 'spin', 6, {});
+  assert.equal(await reconcileActiveGame(room), null);
+  assert.ok(game(old.id).ended_at, 'closed');
+  const next = await startGame(room, 'wyr', 5, {});
+  assert.equal((await reconcileActiveGame(room)).id, next.game.id);
+});
+
+await test('Finger Smash: rounds won decide the match, total taps only split a tie', async () => {
+  const st = (rounds) => ({ rounds, scores: rounds.reduce((t, r) => ({ [A]: (t[A] || 0) + r[A], [B]: (t[B] || 0) + r[B] }), {}) });
+  assert.ok(fs.standing(st([{ [A]: 10, [B]: 9 }, { [A]: 10, [B]: 9 }, { [A]: 0, [B]: 99 }]), A, B).lead > 0);
+  assert.ok(fs.standing(st([{ [A]: 10, [B]: 9 }, { [A]: 5, [B]: 9 }]), A, B).lead < 0);
+  assert.equal(fs.standing(st([{ [A]: 7, [B]: 7 }]), A, B).lead, 0);
+});
+
+await test('Finger Smash: a phone with a wrong clock still starts with the other one', async () => {
+  const at = (ms) => new Date(Date.now() + ms).toISOString();
+  for (const off of [60000, -60000]) { const state = { roundStartedAt: at(off) }; fs.noticeStart(state.roundStartedAt); const left = fs.msUntilPlay(state); assert.ok(left > 2500 && left <= 3000, `off by ${off}: ${left}`); }
+  const fine = { roundStartedAt: at(-400) }; fs.noticeStart(fine.roundStartedAt); assert.ok(Math.abs(fs.msUntilPlay(fine) - 2600) < 60, 'a normal delay keeps the shared clock');
 });
 
 await test('Finger Smash: the round ENDS even while both phones are still streaming taps', async (room) => {

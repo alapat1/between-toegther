@@ -5,10 +5,11 @@
   import { reducedMotion } from '../../engine/prefs.js';
   import { EFFECTS, loadSprites } from './effects.js';
   export let z = 7;
+  export let effects = EFFECTS; // other games bring their own
   let el;
   let raf = 0;
   let finish = null;
-  loadSprites();
+  if (effects === EFFECTS) loadSprites();
 
   function stop() { cancelAnimationFrame(raf); raf = 0; const f = finish; finish = null; f?.(); }
   onDestroy(stop);
@@ -25,7 +26,7 @@
     const c = el.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const u = Math.min(w * 0.1, h * 0.062, 58);
-    const fx = EFFECTS[name](w, h, u, onHit);
+    const fx = effects[name](w, h, u, onHit);
     let cover = onCover;
     let start = 0;
     return new Promise((resolve) => {

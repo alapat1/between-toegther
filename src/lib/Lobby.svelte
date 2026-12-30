@@ -14,12 +14,9 @@
   export let partner = null;  // { name, avatar, id } or null until they join
   export let partnerName = 'the other player';
   export let roomCode = '';
-  export let onCopyInvite = () => {};
   export let onStartWYR;   // (rounds) => void — actually sends an invite now, see Room.svelte
   export let onStartTOD;   // (rounds, theme, mode) => void
-  export let onStartSpin;  // (rounds) => void
-  export let onStartFS;    // (rounds) => void
-  export let onOpenScreeningRoom; // () => void — no ArcadeCabinet, opens directly
+  export let onStartBoard; // (type, rounds, mode) => void
 
   // No host/joiner split (2026-07-10 rethink) — either partner can propose
   // any game; Room.svelte turns the "start" call into an invite the other
@@ -30,7 +27,16 @@
   $: if (away !== wasAway) { wasAway = away; clearTimeout(t); cheer = !away; if (cheer) t = setTimeout(() => (cheer = false), 2200); }
   onDestroy(() => clearTimeout(t));
 
-  let picked = null; // 'wyr' | 'tod' | 'spin' | 'fs' | null
+  // Finger smash and the screening room still work, they're just not offered here for now.
+  const GAMES = [
+    { id: 'wyr', name: 'Would you rather', note: 'Two options, no timer', color: 'var(--accent-blue-atoll)' },
+    { id: 'tod', name: 'Truth or dare', note: 'Throw a card, face the crowd', color: 'var(--accent-orange-pop)' },
+    { id: 'ttt', name: 'Tic-tac-toe', note: 'Chalk on the playground', color: '#ffe27a', rounds: [1, 3, 5],
+      modes: [['classic', 'Classic', 'Three in a row wins. Fill the board and it’s a draw.'], ['fade', 'Fading', 'You keep three marks. Your fourth rubs out your oldest.']] },
+    { id: 'c5', name: 'Connect 5', note: 'Drop discs, line up five', color: '#5cc8ff', rounds: [1, 3, 5] },
+    { id: 'dots', name: 'Dots and boxes', note: 'Close the box, move right in', color: '#b9a5ff', rounds: [1, 3, 5] }
+  ];
+  let picked = null; // a game's id
 </script>
 
 <div class="lobby">
@@ -60,40 +66,21 @@
   {:else if !picked}
     <h2 class="select">Pick a game</h2>
     <div class="menu">
-      <button class="row" style="--c: var(--accent-blue-atoll)" on:click={() => (picked = 'wyr')}>
-        <span class="ico"><Icon name="wyr" size={36} /></span>
-        <span class="txt"><span class="t">Would you rather</span><span class="d">Two options, no timer</span></span>
-        <Icon name="chevron" size={24} />
-      </button>
-      <button class="row" style="--c: var(--accent-orange-pop)" on:click={() => (picked = 'tod')}>
-        <span class="ico"><Icon name="tod" size={36} /></span>
-        <span class="txt"><span class="t">Truth or dare</span><span class="d">Throw a card, face the crowd</span></span>
-        <Icon name="chevron" size={24} />
-      </button>
-      <button class="row" style="--c: var(--accent-freesia)" on:click={() => (picked = 'spin')}>
-        <span class="ico"><Icon name="spin" size={36} /></span>
-        <span class="txt"><span class="t">Spin the wheel</span><span class="d">Take turns</span></span>
-        <Icon name="chevron" size={24} />
-      </button>
-      <button class="row" style="--c: var(--accent-summer-green)" on:click={() => (picked = 'fs')}>
-        <span class="ico"><Icon name="fs" size={36} /></span>
-        <span class="txt"><span class="t">Finger smash</span><span class="d">30 seconds, most taps wins</span></span>
-        <Icon name="chevron" size={24} />
-      </button>
-      <button class="row" style="--c: var(--accent-fruit-dove)" on:click={onOpenScreeningRoom}>
-        <span class="ico"><Icon name="screening" size={36} /></span>
-        <span class="txt"><span class="t">Screening room</span><span class="d">Pick a movie together</span></span>
-        <Icon name="chevron" size={24} />
-      </button>
+      {#each GAMES as g}
+        <button class="row" style="--c: {g.color}" on:click={() => (picked = g.id)}>
+          <span class="ico"><Icon name={g.id} size={36} /></span>
+          <span class="txt"><span class="t">{g.name}</span><span class="d">{g.note}</span></span>
+          <Icon name="chevron" size={24} />
+        </button>
+      {/each}
     </div>
   {:else if picked === 'wyr'}
     <ArcadeCabinet onBack={() => (picked = null)} title="Would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
   {:else if picked === 'tod'}
     <ArcadeCabinet onBack={() => (picked = null)} title="Truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode, place) => onStartTOD(rounds, heat, mode, place)} />
-  {:else if picked === 'spin'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="Spin the wheel" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
-  {:else if picked === 'fs'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="Finger smash" accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" roundPresets={[3, 5, 9]} {partnerPresent} {partnerName} onStart={(rounds) => onStartFS(rounds)} />
+  {:else}
+    {@const g = GAMES.find((x) => x.id === picked)}
+    <ArcadeCabinet onBack={() => (picked = null)} title={g.name} accent={g.color} onAccent="#15110d" roundPresets={g.rounds} modes={g.modes} {partnerPresent} {partnerName} onStart={(rounds, _heat, mode) => onStartBoard(g.id, rounds, mode)} />
   {/if}
 </div>
 {#if partnerPresent}<InstallHint />{/if}

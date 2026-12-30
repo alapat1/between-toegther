@@ -1,16 +1,14 @@
 <script>
-  // End-of-game recap — the screen that was missing when games "just
-  // closed": a finished game_sessions row (ended_at set, phase ended/end)
-  // renders here instead of snapping straight to the lobby. Scoreboard +
-  // rematch (re-sends the same invite config) + back to lobby.
-  import { onMount } from 'svelte';
+  // End of a game: picks that game's own result screen and gives it share,
+  // rematch (the same invite again) and back to lobby.
   import WYRResult from '../games/wyr/WYRResult.svelte';
   import TODResult from '../games/tod/TODResult.svelte';
-  import { sfx } from '../engine/sound.js';
+  import BoardResult from '../games/board/BoardResult.svelte';
+  import { isBoard } from '../games/board/rules.js';
+  import FSResult from '../games/fingersmash/FSResult.svelte';
   import { summarizeGame } from '../engine/summary.js';
   import { shareCard } from '../engine/shareCard.js';
   import { toast } from '../engine/toast.js';
-  onMount(() => { if (!['wyr', 'tod'].includes(game.game_type)) sfx('win'); });
   export let game;        // the FINAL game_sessions row (ended)
   export let userId;
   export let partnerId;
@@ -24,19 +22,11 @@
   $: s = game.state || {};
   $: type = game.game_type;
 
-  $: myScore = (s.scores || {})[userId] || 0;
-  $: theirScore = (s.scores || {})[partnerId] || 0;
-
-  $: verdict =
-    type === 'wyr' ? null
-    : myScore > theirScore ? 'you took it'
-    : myScore < theirScore ? `${partnerName} took it`
-    : 'dead even';
-
   function rematchConfig() {
     if (type === 'wyr') return { rounds: (s.prompts || []).length || s.totalRounds || 10, config: {} };
     if (type === 'tod') return { rounds: s.totalRounds || 6, config: { theme: s.theme, mode: s.mode || 'dealer', place: s.place || 'together', firstTurnUserId: userId, chooserUserId: partnerId } };
-    if (type === 'spin') return { rounds: s.total_rounds || 6, config: { firstSpinnerId: userId } };
+    // whoever started last time goes second
+    if (isBoard(type)) return { rounds: s.totalRounds || 3, config: { mode: s.mode, firstTurnUserId: s.players?.[1], otherUserId: s.players?.[0] } };
     return { rounds: s.totalRounds || 5, config: {} };
   }
 
@@ -60,59 +50,14 @@
     const { rounds, config } = rematchConfig();
     onRematch(type, rounds, config);
   }
-
-  const TITLES = { wyr: 'would you rather', tod: 'truth or dare', spin: 'spin', fs: 'finger smash' };
 </script>
 
 {#if type === 'wyr'}
 <WYRResult {game} {userId} {partnerId} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
 {:else if type === 'tod'}
 <TODResult {game} {userId} {partnerId} {partnerName} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
-{:else}
-<div class="recap">
-  <p class="over-label">{TITLES[type] || type} · done</p>
-
-    <p class="headline">{verdict}</p>
-    <div class="score-row">
-      <div class="score-cell" class:won={myScore >= theirScore}><span class="num">{myScore}</span><span class="who">you</span></div>
-      <div class="score-cell" class:won={theirScore >= myScore}><span class="num">{theirScore}</span><span class="who">{partnerName}</span></div>
-    </div>
-
-  <div class="actions">
-    <button class="act share-btn" disabled={sharing} on:click={share}>{sharing ? 'making…' : 'share result'}</button>
-    <button class="act done-btn" on:click={onDone}>back to lobby</button>
-    <button class="act rematch-btn" on:click={rematch}>rematch</button>
-  </div>
-</div>
+{:else if isBoard(type)}
+<BoardResult {game} {userId} {partnerId} {partnerName} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
+{:else if type === 'fs'}
+<FSResult {game} {userId} {partnerId} {partnerName} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
 {/if}
-
-<style>
-  .recap {
-    padding: 40px 24px calc(32px + env(safe-area-inset-bottom, 0px));
-    display: flex; flex-direction: column; gap: 18px; align-items: center;
-    min-height: 55vh; text-align: center;
-  }
-  .over-label {
-    font-family: var(--font-mono); font-size: 14px; 
-    color: var(--text-soft);
-  }
-  .headline { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
-  .sub { color: var(--text-soft); font-size: 14px; }
-  .score-row { display: flex; gap: 14px; }
-  .score-cell {
-    background: var(--surface); padding: 18px 28px; display: flex;
-    flex-direction: column; gap: 4px; min-width: 110px;
-  }
-  .score-cell.won { background: var(--surface-2); box-shadow: 0 4px 0 0 #00000059; }
-  .num { font-family: var(--font-display); font-weight: 400; font-size: 24px; }
-  .who { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
-  .actions { display: flex; gap: 12px; margin-top: auto; width: 100%; flex-wrap: wrap; }
-  .share-btn { width: 100%; background: var(--surface-2); color: var(--text); }
-  .act {
-    font-family: var(--font-display); font-weight: 400; 
-    border: none; padding: 16px 20px; cursor: pointer;
-    box-shadow: 0 4px 0 0 #00000059; font-size: 20px;
-  }
-  .done-btn { background: var(--surface-2); color: var(--text); }
-  .rematch-btn { background: var(--accent-summer-green); color: var(--on-accent-summer-green); flex: 1; }
-</style>

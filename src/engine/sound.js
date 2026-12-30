@@ -61,6 +61,21 @@ const SOUNDS = {
   boo: () => { [196, 185, 147].forEach((f, i) => tone(f, i * 0.05, 1.2, 'sawtooth', 0.045, f * 0.72)); },
   splat: () => { noise(0, 0.16, 0.3, 700, 180, 'lowpass'); tone(150, 0, 0.12, 'sine', 0.2, 60); },
   hmm: () => { tone(196, 0, 0.5, 'triangle', 0.14, 175); tone(175, 0.5, 0.7, 'triangle', 0.14, 247); },
+  // a finger hitting the glass; heat 0-1 raises the pitch as you speed up
+  thump: (heat = 0) => { tone(150 + heat * 190, 0, 0.07, 'triangle', 0.17, 70 + heat * 60); noise(0, 0.025, 0.09, 1800 + heat * 1800); },
+  slam: () => { noise(0, 0.3, 0.34, 500, 90, 'lowpass'); tone(120, 0, 0.35, 'sine', 0.26, 38); },
+  squish: () => tone(520, 0.02, 0.28, 'square', 0.05, 130),
+  chalk: () => { noise(0, 0.13, 0.13, 2600, 3600, 'bandpass', 3); noise(0.17, 0.14, 0.13, 3300, 2400, 'bandpass', 3); },
+  rub: () => { for (let i = 0; i < 4; i++) noise(i * 0.17, 0.15, 0.11, 700, 1300); },
+  // a disc running down its slot and landing; rows is how far it fell
+  clack: (rows = 4) => { const t = Math.sqrt(rows) * 0.105; tone(190, t, 0.09, 'triangle', 0.24, 120); noise(t, 0.04, 0.2, 1500, 900); noise(t + 0.14, 0.03, 0.08, 1500, 900); },
+  spill: () => { for (let i = 0; i < 22; i++) { const t = 0.1 + Math.random() * 0.8; noise(t, 0.04, 0.12, 1200 + Math.random() * 900, 800); tone(150 + Math.random() * 90, t, 0.05, 'triangle', 0.07); } },
+  line: () => { noise(0, 0.09, 0.07, 1800, 2600); tone(330, 0.05, 0.08, 'triangle', 0.08, 390); },
+  // moving in: a doorbell that climbs with every box in the same go
+  bell: (n = 1) => { const k = 2 ** (Math.min(n - 1, 12) / 12); tone(659 * k, 0, 0.3, 'sine', 0.13); tone(988 * k, 0.09, 0.4, 'sine', 0.12); },
+  turn: () => { tone(587, 0, 0.09, 'triangle', 0.09); tone(784, 0.09, 0.14, 'triangle', 0.09); },
+  buzzer: () => { tone(220, 0, 0.55, 'sawtooth', 0.08); tone(277, 0, 0.55, 'square', 0.04); },
+  beat: () => tone(880, 0, 0.09, 'square', 0.06),
   crow: () => { SOUNDS.cluck(); [[620, 0.55, 0.12, 880], [880, 0.68, 0.12, 700], [760, 0.82, 0.5, 1180], [1180, 1.3, 0.35, 520]].forEach(([f, t, d, to]) => tone(f, t, d, 'sawtooth', 0.05, to)); },
 
   tap: () => tone(520, 0, 0.06, 'triangle', 0.04),
@@ -75,12 +90,11 @@ const SOUNDS = {
   drum: () => { for (let i = 0; i < 12; i++) tone(110 + (i % 2) * 14, i * 0.06, 0.06, 'triangle', 0.05 + i * 0.008); },
   cluck: () => [0, 0.16, 0.32].forEach((t, i) => tone(i === 2 ? 760 : 560, t, i === 2 ? 0.24 : 0.08, 'square', 0.05, i === 2 ? 420 : 380)),
   lock: () => tone(660, 0, 0.07, 'square', 0.05),
-  spin: () => { for (let i = 0; i < 8; i++) tone(300 + i * 40, i * 0.12, 0.07, 'square', 0.025); },
   win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle')); }
 };
 
 /** Play a named effect (no-op when muted or unsupported). */
-export function sfx(name) {
+export function sfx(name, arg) {
   if (!on) return;
-  try { SOUNDS[name]?.(); } catch (e) { /* audio must never break a game */ }
+  try { SOUNDS[name]?.(arg); } catch (e) { /* audio must never break a game */ }
 }
