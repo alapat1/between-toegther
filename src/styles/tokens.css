@@ -11,37 +11,34 @@ body.reduced-motion *::after {
 }
 
 :root {
-  /* Pixel Arcade — canvas */
-  --bg: #0B0B16;
-  --surface: #17172B;
-  --surface-2: #22223D;
-  --line: #2A2A48;
-  --text: #F4F1FF;
-  --text-soft: #9A98B8;
+  /* deep cobalt ground; marigold, pink and blue come from the game stage */
+  --bg: #101a66;
+  --surface: #1c2a8c;
+  --surface-2: #2b3cb0;
+  --line: #3a4cc4;
+  --text: #ffffff;
+  --text-soft: #c3cbff;
 
-  /* accents (names kept so every component picks the new palette up) */
-  --accent-blue-atoll: #FF3EA5;   /* primary / "you" — hot pink */
-  --accent-summer-green: #2EE6A6; /* success / "them" — mint */
-  --accent-freesia: #FFE14D;      /* highlight / titles — yellow */
-  --accent-orange-pop: #FF9A3D;   /* warm — orange */
-  --accent-fruit-dove: #4D7CFF;   /* cool — blue */
-  --danger: #FF5A5F;
+  /* accents (names kept so every component picks the palette up) */
+  --accent-blue-atoll: #ff8cc6;   /* primary / "you" */
+  --accent-summer-green: #6ee7b7; /* success */
+  --accent-freesia: #ffc21f;      /* highlight */
+  --accent-orange-pop: #ff8a4c;
+  --accent-fruit-dove: #8ea2ff;
+  --danger: #ff7a7a;
 
-  /* on-accent pairs — dark text on every bright accent */
-  --on-accent-blue-atoll: #1A0014;
-  --on-accent-summer-green: #04271B;
-  --on-accent-freesia: #2E2600;
-  --on-accent-orange-pop: #3A1D00;
-  --on-accent-fruit-dove: #050A26;
+  --on-accent-blue-atoll: #15110d;
+  --on-accent-summer-green: #15110d;
+  --on-accent-freesia: #15110d;
+  --on-accent-orange-pop: #15110d;
+  --on-accent-fruit-dove: #15110d;
 
-  /* type: Press Start 2P for titles and labels, Pixelify Sans for reading */
-  --font-display: 'Press Start 2P', monospace;
-  --font-body: 'Pixelify Sans', system-ui, sans-serif;
-  --font-mono: 'Press Start 2P', monospace;
+  --font-display: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --font-mono: 'Figtree Variable', system-ui, sans-serif;
 
-  /* pixel plates — square corners, hard offset shadow, press travel */
-  --radius: 0px;
-  --plate-shadow-x: 4px;
+  --radius: 18px;
+  --plate-shadow-x: 0px;
   --plate-shadow-y: 4px;
   --plate-press-travel: 4px;
 }
@@ -51,14 +48,11 @@ body.reduced-motion *::after {
 html, body {
   margin: 0;
   background-color: var(--bg);
-  /* CRT scanlines, very faint */
-  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 4px);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 17px;
-  line-height: 1.3;
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  line-height: 1.45;
+  font-synthesis: none; /* the display face has one weight: never fake a bold */
 }
 
 #app {
@@ -71,9 +65,9 @@ html, body {
 button:focus:not(:focus-visible) { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* pixel range sliders */
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--surface-2);border:3px solid #000;border-radius:0}
-input[type=range]::-moz-range-track{height:8px;background:var(--surface-2);border:3px solid #000;border-radius:0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-9px;background:var(--accent-freesia);border:3px solid #000;border-radius:0;box-shadow:2px 2px 0 0 #000}
-input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--accent-freesia);border:3px solid #000;border-radius:0}
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--surface-2);border-radius:9px}
+input[type=range]::-moz-range-track{height:10px;background:var(--surface-2);border-radius:9px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;background:var(--accent-freesia);border-radius:50%}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;background:var(--accent-freesia);border:0;border-radius:50%}

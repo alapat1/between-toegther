@@ -159,15 +159,15 @@
   .fs { padding: 24px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
   .meta {
     display: flex; justify-content: space-between; width: 100%;
-    font-family: var(--font-mono); font-size: 11px; color: var(--text-soft);
+    font-family: var(--font-mono); font-size: 14px; color: var(--text-soft);
   }
   .meta-note { font-style: normal; opacity: 0.7; }
   .status { color: var(--text-soft); font-size: 14px; }
   .lights { display: flex; gap: 8px; }
   .light { width: 10px; height: 10px; border-radius: 0; background: var(--surface-2); }
   .light.on { background: var(--accent-summer-green); }
-  .get-ready { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); }
-  .countdown { font-family: var(--font-display); font-size: 72px; font-weight: 800; color: var(--accent-blue-atoll); }
+  .get-ready { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
+  .countdown { font-family: var(--font-display); font-size: 72px; font-weight: 400; color: var(--accent-blue-atoll); }
 
   .timer-track { width: 100%; height: 6px; background: var(--surface); }
   .timer-fill { height: 100%; background: var(--accent-blue-atoll); transition: width 0.1s linear; }
@@ -191,12 +191,12 @@
   }
   .arena:active { background: var(--surface-2); }
   .smash-hint {
-    font-family: var(--font-display); font-size: 26px; font-weight: 800;
-    color: var(--accent-blue-atoll); letter-spacing: 0.04em;
+    font-family: var(--font-display); font-size: 26px; font-weight: 400;
+    color: var(--accent-blue-atoll); 
   }
-  .smash-sub { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--text-soft); }
+  .smash-sub { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
   .combo {
-    font-family: var(--font-display); font-size: 72px; font-weight: 800;
+    font-family: var(--font-display); font-size: 72px; font-weight: 400;
     color: var(--accent-blue-atoll);
     animation: combo-pop 0.15s ease-out;
   }
@@ -207,7 +207,7 @@
 
   .live-row {
     display: flex; justify-content: space-between; align-items: center; width: 100%;
-    font-family: var(--font-mono); font-size: 12px;
+    font-family: var(--font-mono); font-size: 14px;
   }
   .live-cell { background: var(--surface); padding: 8px 12px; }
   .live-cell.you { color: var(--accent-blue-atoll); }

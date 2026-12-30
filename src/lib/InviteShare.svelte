@@ -45,12 +45,12 @@
 
 <style>
   .share { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }
-  .label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin: 0; }
-  .code { font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.25em; margin: 0; }
+  .label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); margin: 0; }
+  .code { font-family: var(--font-mono); font-size: 28px; margin: 0; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  button { background: var(--surface-2); color: var(--text); border: none; padding: 12px 16px; font-family: var(--font-display); font-weight: 700; font-size: 13px; cursor: pointer; }
+  button { background: var(--surface-2); color: var(--text); border: none; padding: 12px 16px; font-family: var(--font-display); font-weight: 400; font-size: 20px; cursor: pointer; }
   button.primary { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
   .qr { background: #fff; padding: 8px; width: 200px; height: 200px; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
-  .hint { font-size: 12px; color: var(--text-soft); margin: 0; }
+  .hint { font-size: 14px; color: var(--text-soft); margin: 0; }
 </style>

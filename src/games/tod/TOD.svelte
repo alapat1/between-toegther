@@ -90,8 +90,8 @@
   .tod { padding: 24px; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center; min-height: 60vh; justify-content: center; }
   .meta {
     display: flex; justify-content: space-between; width: 100%;
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--text-soft);
+    font-family: var(--font-mono); font-size: 14px; 
+    color: var(--text-soft);
   }
   .row { display: flex; gap: 12px; width: 100%; }
   .row > :global(.plate) { flex: 1; }
@@ -115,7 +115,7 @@
     cursor: pointer;
   }
   .fired { display: flex; gap: 6px; min-height: 20px; }
-  .floating { font-size: 12px; color: var(--accent-freesia); animation: float-up 1.5s ease forwards; }
+  .floating { font-size: 14px; color: var(--accent-freesia); animation: float-up 1.5s ease forwards; }
   @keyframes float-up {
     from { transform: translateY(0); opacity: 1; }
     to { transform: translateY(-24px); opacity: 0; }

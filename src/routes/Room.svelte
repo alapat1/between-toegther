@@ -67,6 +67,8 @@
   $: partnerStatus = partner ? (peers[partner.user_id] || 'away') : null;
   $: myView = game ? 'game' : screeningOpen ? 'screening' : 'lobby';
   $: if (presence) presence.setStatus(myView);
+  // These screens take over the whole phone, so banners and the menu float above them.
+  $: onStage = (game?.game_type === 'wyr' || (!game && !invite && recap?.game_type === 'wyr')) && !settingsOpen;
   // Attach where-we-were context to every logged error.
   $: setErrorContext({ roomId: room?.id || null, gameType: game?.game_type || null, view: myView });
 
@@ -122,13 +124,16 @@
   $: if (game && game.id !== howToForId) {
     howToForId = game.id;
     try {
-      if (localStorage.getItem('bt-howto-' + game.game_type) !== '1') {
+      // (would you rather teaches itself in the first round)
+      if (game.game_type !== 'wyr' && localStorage.getItem('bt-howto-' + game.game_type) !== '1') {
         localStorage.setItem('bt-howto-' + game.game_type, '1');
         howTo = true;
       }
     } catch (e) { /* private mode: skip the card */ }
   }
   $: if (!game) howTo = false;
+  // A new game retires the last result, or it would resurface when this one ends early.
+  $: if (game) recap = null;
 
   // Only call it a connection problem after a few seconds — presence blips.
   $: {
@@ -484,10 +489,10 @@
   </div>
 {:else}
   {#if game && awayLong}
-    <div class="offline-banner away" role="status">{partnerName} seems to have dropped off — your game is safe and will pick up when they’re back.</div>
+    <div class="offline-banner away" class:floating={onStage} role="status">{partnerName} seems to have dropped off — your game is safe and will pick up when they’re back.</div>
   {/if}
   {#if !$online}
-    <div class="offline-banner" role="status">you're offline — reconnecting… your game will catch up when you're back</div>
+    <div class="offline-banner" class:floating={onStage} role="status">you're offline — reconnecting… your game will catch up when you're back</div>
   {/if}
   <div class="room-header">
     {#if renaming}
@@ -507,8 +512,8 @@
 
   {#if menuOpen}
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-    <div class="menu-scrim" on:click={() => (menuOpen = false)}></div>
-    <div class="menu">
+    <div class="menu-scrim" class:floating={onStage} on:click={() => (menuOpen = false)}></div>
+    <div class="menu" class:floating={onStage}>
       <button class="menu-item" on:click={copyInviteLink}>copy invite link</button>
       <button class="menu-item" on:click={() => { historyOpen = true; menuOpen = false; }}>past games</button>
       {#if game}
@@ -551,7 +556,10 @@
       onLeaveRoom={doLeaveRoom}
     />
   {:else if game && game.game_type === 'wyr'}
-    <WYR {game} {userId} partnerId={partner?.user_id} {partnerName} {moves} onMoved={loadMoves} />
+    {#key game.id}
+      <WYR {game} {userId} partnerId={partner?.user_id} {partnerName} {moves} onMoved={loadMoves}
+      myAvatar={selfOf(room.members, userId)?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
+    {/key}
   {:else if game && game.game_type === 'tod'}
     <TOD {game} {userId} partnerId={partner?.user_id} {partnerName} />
   {:else if game && game.game_type === 'spin'}
@@ -608,26 +616,24 @@
 
 <style>
   .join-card { padding: 40px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  .join-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; line-height: 1.15; }
+  .join-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; line-height: 1.15; }
   .join-sub { color: var(--text-soft); font-size: 15px; line-height: 1.5; margin: 0; }
-  .join-btn { width: 100%; background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none; padding: 16px; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; cursor: pointer; box-shadow: 5px 6px 0 0 #000; }
+  .join-btn { border-radius: var(--radius); width: 100%; background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none; padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
   .join-btn:disabled { opacity: 0.6; }
-  .join-link { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
+  .join-link { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; }
   .loading .dots::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
   @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
-  .presence-label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-family:var(--font-mono); font-size:9px; text-transform:uppercase; color:var(--accent-summer-green); }
+  .presence-label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-family:var(--font-mono); font-size: 14px; color:var(--accent-summer-green); }
   .presence-label .dot { width:8px; height:8px; background:currentColor; display:block; }
   .presence-label.away { color:var(--text-soft); }
-  .offline-banner { background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 11px; padding: 8px 12px; text-align: center; }
+  .offline-banner { background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 14px; padding: 8px 12px; text-align: center; }
   .room-header {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 16px 24px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 14px;
     color: var(--text-soft);
     margin-bottom: -8px;
     position: relative;
@@ -635,13 +641,13 @@
   }
   .name-btn {
     background: none; border: none; color: var(--text-soft);
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.08em; cursor: pointer; padding: 0;
+    font-family: var(--font-mono); font-size: 14px; 
+    cursor: pointer; padding: 0;
   }
   .name-input {
     background: var(--surface); border: none; color: var(--text);
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.08em; padding: 4px 8px; max-width: 50%;
+    font-family: var(--font-mono); font-size: 14px; 
+    padding: 4px 8px; max-width: 50%;
   }
   .menu-btn {
     background: var(--surface); border: none; color: var(--text);
@@ -650,9 +656,12 @@
   .menu-scrim { position: fixed; inset: 0; z-index: 19; }
   .menu {
     position: absolute; right: 24px; top: 52px; z-index: 20;
-    background: var(--surface); box-shadow: 5px 6px 0 0 #000;
+    background: var(--surface); border-radius: var(--radius); overflow: hidden; padding: 6px 0; box-shadow: 0 4px 0 0 #00000059;
     display: flex; flex-direction: column; min-width: 200px;
   }
+  .menu-scrim.floating { z-index: 35; }
+  .menu.floating { position: fixed; z-index: 36; top: max(60px, env(safe-area-inset-top)); right: max(12px, calc(50vw - 28dvh + 12px)); }
+  .offline-banner.floating { position: fixed; z-index: 34; inset-inline: 0; top: 0; }
   .menu-item {
     background: none; border: none; color: var(--text); text-align: left;
     font-family: var(--font-body); font-size: 14px; padding: 12px 16px; cursor: pointer;
@@ -663,7 +672,7 @@
   .back-btn {
     margin: 12px 24px 0;
     background: none; border: none; color: var(--text-soft);
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    font-family: var(--font-mono); font-size: 14px; 
     cursor: pointer; align-self: flex-start;
   }
   .invite-card {
@@ -675,9 +684,10 @@
   .row { display: flex; gap: 10px; }
   .row.bottom { margin-top: auto; }
   .invite-btn {
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.02em; border: none; padding: 14px 26px; cursor: pointer;
-    box-shadow: 5px 6px 0 0 #000;
+    border-radius: var(--radius);
+    font-family: var(--font-display); font-weight: 400; 
+    border: none; padding: 14px 26px; cursor: pointer;
+    box-shadow: 0 4px 0 0 #00000059;
   }
   .invite-btn.accept { background: var(--accent-summer-green); color: var(--on-accent-summer-green); flex: 1; }
   .invite-btn.decline { background: var(--surface-2); color: var(--text); }

@@ -19,7 +19,7 @@
   .b { background: var(--accent-fruit-dove); right: 0; animation: meet-b 1.6s ease-in-out infinite alternate; }
   @keyframes meet-a { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
   @keyframes meet-b { from { transform: translateX(10px); } to { transform: translateX(-10px); } }
-  .word { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 10px 0 0; }
-  .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-soft); margin: 0; }
+  .word { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 10px 0 0; }
+  .tag { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); margin: 0; }
   :global(body.reduced-motion) .mark span { animation: none; }
 </style>

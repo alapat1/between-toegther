@@ -4,8 +4,8 @@
   "description": "a private space for two",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#100D0C",
-  "theme_color": "#100D0C",
+  "background_color": "#101a66",
+  "theme_color": "#101a66",
   "icons": [
     {
       "src": "icon-192.png",

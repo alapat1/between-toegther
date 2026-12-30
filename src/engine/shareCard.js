@@ -28,7 +28,7 @@ export function drawShareCard({ title, headline, sub, me, them }, imgs = []) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = cssVar('--bg') || '#100D0C';
+  ctx.fillStyle = cssVar('--bg') || '#101a66';
   ctx.fillRect(0, 0, W, H);
 
   // the two circles from the logo, drifting together
@@ -39,9 +39,9 @@ export function drawShareCard({ title, headline, sub, me, them }, imgs = []) {
 
   const text = cssVar('--text'); const soft = cssVar('--text-soft');
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = soft; ctx.font = '600 34px "IBM Plex Mono", monospace';
-  ctx.fillText(title.toUpperCase(), W / 2, 520);
-  ctx.fillStyle = text; ctx.font = '800 92px Syne, system-ui, sans-serif';
+  ctx.fillStyle = soft; ctx.font = '600 34px "Figtree Variable", system-ui, sans-serif';
+  ctx.fillText(title, W / 2, 520);
+  ctx.fillStyle = text; ctx.font = '400 100px "Bagel Fat One", system-ui, sans-serif';
   // wrap the headline over up to two lines
   const words = headline.split(' '); let line = ''; const lines = [];
   for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > W - 160 && line) { lines.push(line); line = w; } else line = t; }
@@ -49,25 +49,26 @@ export function drawShareCard({ title, headline, sub, me, them }, imgs = []) {
   const shown = lines.slice(0, 2);
   shown.forEach((l, i) => ctx.fillText(l, W / 2, 660 + i * 105));
   let y = 660 + (shown.length - 1) * 105;
-  if (sub) { y += 80; ctx.fillStyle = soft; ctx.font = '400 44px "Space Grotesk", system-ui, sans-serif'; ctx.fillText(sub, W / 2, y); }
+  if (sub) { y += 80; ctx.fillStyle = soft; ctx.font = '400 44px "Figtree Variable", system-ui, sans-serif'; ctx.fillText(sub, W / 2, y); }
 
   // the two players, always clear of the text above and the footer below
   const size = 200; const gap = 160; const total = size * 2 + gap; const x0 = (W - total) / 2; const y0 = y + 80;
   [[me, x0, imgs[0]], [them, x0 + size + gap, imgs[1]]].forEach(([p, x, img]) => {
     tile(ctx, x, y0, size, p, img);
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = text; ctx.font = '700 40px "Space Grotesk", system-ui, sans-serif';
+    ctx.fillStyle = text; ctx.font = '700 40px "Figtree Variable", system-ui, sans-serif';
     ctx.fillText(p.name, x + size / 2, y0 + size + 56);
-    if (p.stat) { ctx.fillStyle = soft; ctx.font = '500 32px "IBM Plex Mono", monospace'; ctx.fillText(p.stat, x + size / 2, y0 + size + 104); }
+    if (p.stat) { ctx.fillStyle = soft; ctx.font = '500 32px "Figtree Variable", system-ui, sans-serif'; ctx.fillText(p.stat, x + size / 2, y0 + size + 104); }
   });
 
-  ctx.fillStyle = soft; ctx.font = '500 30px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
-  ctx.fillText('BETWEEN & TOGETHER · A SPACE FOR TWO', W / 2, H - 60);
+  ctx.fillStyle = soft; ctx.font = '500 30px "Figtree Variable", system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('between & together', W / 2, H - 60);
   return c;
 }
 
 export async function shareCard(data) {
   const r = await loadRenderer();
+  try { await Promise.all([document.fonts.load('400 92px "Bagel Fat One"'), document.fonts.load('600 34px "Figtree Variable"')]); } catch (e) { /* falls back to system fonts */ }
   const uriOf = (p) => { const a = parseAvatar(p.avatar, p.id); return a.kind !== 'emoji' && r ? r.renderAvatar(a) : null; };
   const imgs = await Promise.all([data.me, data.them].map((p) => (uriOf(p) ? loadImage(uriOf(p)) : null)));
   const canvas = drawShareCard(data, imgs);

@@ -1,182 +1,241 @@
 <script>
-  // Roadmap's designated "WYR reference screen" — the approval gate before
-  // the redesign rolls out to every other screen (roadmap.md sequencing #3).
-  // Implements flows.md §2.2: split-slam choice, heat-shimmer waiting state,
-  // flip reveal, pip trace strip, wait-for-both advance (no auto-timer).
+  // Would you rather, full screen. Everything shown is driven by the database
+  // (moves + game.state); the choreography only decides WHEN to show it, so a
+  // reload or a dropped connection lands on the right screen.
+  import { onDestroy, tick } from 'svelte';
+  import '../../styles/stage.css';
+  import Peep from '../../lib/Peep.svelte';
   import { makeChoice, bothChosen, markReadyForNext } from './engine.js';
   import { sfx } from '../../engine/sound.js';
-  import { fly } from 'svelte/transition';
-  import { reducedMotion } from '../../engine/prefs.js';
+  import { reducedMotion, soundEnabled, buzz } from '../../engine/prefs.js';
+  import { toastError } from '../../engine/toast.js';
 
-  export let game;        // game_sessions row (state.prompts, state.round, state.pips, state.readyForNext)
+  export let game;        // state.prompts, state.round, state.pips, state.readyForNext
   export let userId;
   export let partnerId;
   export let partnerName = 'your person';
+  export let myAvatar = null;
+  export let partnerAvatar = null;
   export let moves = [];  // wyr_moves rows for this game
-  export let onMoved = () => {}; // refetch moves right after my own pick (don't wait for the realtime echo)
+  export let onMoved = () => {}; // refetch moves right after my own pick
+  export let onMenu = () => {};
+
+  const MATCH = ['snap!', 'same brain!', 'twins!', 'yes!!', 'obviously!'];
+  const CLASH = ['clash!', 'what?!', 'nope!', 'really?!', 'excuse me?'];
+  const FACES = ['lol', 'rage', 'love', 'awe', 'smug', 'big', 'mad'];
 
   $: round = game.state.round;
-  $: prompt = game.state.prompts[round];
-  // wyr_moves.choice is an integer (0 = a, 1 = b). Convert to 'a'/'b' here:
-  // comparing the raw integer to 'a'/'b' never matched, and 0 (side A) is falsy.
-  $: myMove = moves.find((m) => m.round === round && m.user_id === userId);
-  $: myChoice = myMove ? (myMove.choice === 0 ? 'a' : 'b') : undefined;
-  $: reveal = bothChosen(moves, round, userId, partnerId);
-  $: iAmReady = !!(game.state.readyForNext || {})[userId];
+  $: total = game.state.prompts.length;
+  // choice is an integer in the database: 0 = a, 1 = b
+  // Only this game's answers count: right after a rematch the room can still hold the last game's.
+  $: played = moves.filter((m) => m.game_id === game.id);
+  $: myMove = played.find((m) => m.round === round && m.user_id === userId);
+  $: theirMove = played.find((m) => m.round === round && m.user_id === partnerId);
+  $: reveal = bothChosen(played, round, userId, partnerId);
+  $: ready = game.state.readyForNext || {};
+  $: iAmReady = !!ready[userId] || tappedNext === round;
+  $: theyAreReady = !!ready[partnerId];
 
-  let lastRevealRound = -1;
-  $: if (reveal && lastRevealRound !== round) { lastRevealRound = round; sfx(reveal.mine === reveal.theirs ? 'match' : 'clash'); }
+  let phase = 'ask';       // ask | wait | tease | match | clash
+  let shown = -1;          // the round currently on screen
+  let prompt = ['', ''];
+  let split = 50;
+  let picked = null;       // my side this round
+  let pickedAt = 0;
+  let tappedNext = -1;
+  let canGo = false;
+  let laugh = false, shake = false, fy = '50%';
+  let beat = 0;
+  let bits = [];
+  let faceIdx = 0;
+  let me = { duck: true, up: false, peek: true, face: 'think', tag: '', hop: 0 };
+  let them = { duck: true, up: false, peek: true, face: 'rest', tag: '', hop: 0 };
+
+  // Every new round cancels whatever choreography was still running.
+  let run = 0;
+  onDestroy(() => { run++; });
+  const wait = (ms) => new Promise((r) => setTimeout(r, $reducedMotion ? Math.min(ms, 40) : ms));
+
+  $: sync(round, !!myMove, !!reveal);
+  function sync(r, mine, revealed) {
+    if (r !== shown) { shown = r; enterRound(r, mine, revealed); return; }
+    if (revealed && (phase === 'wait' || phase === 'ask')) playReveal();
+    else if (mine && phase === 'ask' && !picked) showPick(myMove.choice === 0 ? 'a' : 'b'); // picked in another tab
+  }
+  $: if (phase === 'wait') them.tag = theirMove ? 'locked in' : 'dots';
+
+  const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+  const fit = (s) => (s.length <= 34 ? 1 : s.length <= 56 ? 0.82 : s.length <= 84 ? 0.66 : 0.54);
+
+  async function enterRound(r, mine, revealed) {
+    const t = ++run;
+    canGo = false; laugh = false; shake = false;
+    me.duck = them.duck = true; me.tag = them.tag = '';
+    if (prompt[0]) await wait(220);
+    if (t !== run) return;
+    prompt = game.state.prompts[r].map(cap);
+    picked = null; split = 50; me.up = them.up = false; me.peek = them.peek = true;
+    me.face = 'think'; them.face = 'rest';
+    phase = 'ask';
+    if (revealed) { settle(); return; }                       // came back mid-reveal
+    if (mine) { showPick(myMove.choice === 0 ? 'a' : 'b'); return; } // came back while waiting
+    await wait(420);
+    if (t !== run || phase !== 'ask') return;
+    me.duck = false; sfx('pop');
+    await wait(110);
+    if (t !== run) return;
+    them.duck = false;
+    if (r === 0) { await wait(500); if (t === run && phase === 'ask') me.tag = 'tap a side'; }
+  }
+
+  async function jump(who, up, face) {
+    const t = run;
+    const c = who === 'me' ? me : them;
+    c.duck = true; me = me; them = them;
+    await wait(210);
+    if (t !== run) return;
+    c.peek = false; c.up = up; c.face = face; me = me; them = them;
+    await tick(); await wait(30);
+    if (t !== run) return;
+    c.duck = false; me = me; them = them;
+    sfx('pop');
+  }
+
+  function showPick(side) {
+    picked = side; pickedAt = Date.now(); phase = 'wait';
+    split = side === 'a' ? 62 : 38;
+    me.tag = ''; them.duck = false; them.face = 'think';
+    const t = run;
+    jump('me', side === 'a', 'smug').then(async () => { await wait(260); if (t === run && phase === 'wait') me.tag = 'my pick'; });
+  }
 
   async function choose(side) {
-    if (myChoice) return;
-    await makeChoice(game, userId, side);
+    if (phase !== 'ask' || picked) return;
+    buzz(12);
+    const r = round;
+    showPick(side);
+    const res = await makeChoice(game, userId, side);
+    if (!res.ok) {
+      if (round === r && phase === 'wait') { toastError("that didn't go through — tap again"); enterRound(r, false, false); }
+      return;
+    }
     onMoved();
   }
 
-  async function confirmReady() {
-    if (iAmReady) return;
-    const pip = reveal.mine === reveal.theirs ? 'match' : 'clash';
-    await markReadyForNext(game, userId, partnerId, pip);
+  const sides = () => ({ same: reveal.mine === reveal.theirs, meUp: reveal.mine === 'a', themUp: reveal.theirs === 'a' });
+
+  async function playReveal() {
+    const t = run;
+    const { same, meUp, themUp } = sides();
+    phase = 'tease';
+    // They may already have been waiting on me: let my own jump land first.
+    await wait(Math.max(0, 1000 - (Date.now() - pickedAt)));
+    if (t !== run) return;
+    them.tag = 'locked in'; them.face = 'big'; sfx('lock'); buzz(10);
+    await wait(650);
+    if (t !== run) return;
+    them.tag = me.tag = ''; them.duck = true; split = 50; me.face = 'awe'; sfx('duck');
+    for (let i = 0; i < 3; i++) { await wait(320); if (t !== run) return; beat++; sfx('tick'); }
+    await wait(400);
+    if (t !== run) return;
+    await jump('them', themUp, same ? 'awe' : 'smug');
+    await wait(450);
+    if (t !== run) return;
+    if (same) {
+      fy = meUp ? '40%' : '80%'; phase = 'match'; me.duck = them.duck = true; sfx('match'); buzz([20, 40, 20, 40, 60]);
+      await wait(360);
+      if (t !== run) return;
+      me = { ...me, up: false, duck: false, face: 'lol' }; them = { ...them, up: false, duck: false, face: 'lol' };
+      laugh = true; confetti();
+    } else {
+      phase = 'clash'; shake = true; me.face = 'rage'; them.face = 'mad'; sfx('clash'); buzz([80, 30, 80]);
+    }
+    await wait(900);
+    if (t !== run) return;
+    shake = false; canGo = true;
+    if (round === 0) me.tag = 'tap me!';
+    const before = faceIdx;
+    await wait(1000);
+    if (t !== run || faceIdx !== before) return;
+    me.face = same ? 'love' : 'no'; them.face = same ? 'big' : 'smug';
   }
+
+  // Reopened on a finished reveal: show the result without the build-up.
+  function settle() {
+    const { same, meUp, themUp } = sides();
+    picked = reveal.mine; phase = same ? 'match' : 'clash';
+    me = { ...me, duck: false, peek: false, up: !same && meUp, face: same ? 'lol' : 'no' };
+    them = { ...them, duck: false, peek: false, up: !same && themUp, face: same ? 'lol' : 'smug' };
+    laugh = same; canGo = true;
+  }
+
+  function pullFace() {
+    me.tag = ''; me.face = FACES[faceIdx++ % FACES.length]; me.hop++; sfx('pop'); buzz(8);
+  }
+
+  async function next() {
+    if (iAmReady || !reveal) return;
+    const r = round;
+    tappedNext = r; sfx('duck');
+    const res = await markReadyForNext(game, userId, partnerId, reveal.mine === reveal.theirs ? 'match' : 'clash');
+    if (res && !res.ok && res.reason !== 'aborted') tappedNext = -1; // session.js already showed the error
+  }
+
+  function confetti() {
+    if ($reducedMotion) return;
+    const colors = ['#ffc21f', '#2b46f0', '#fff', '#ff4b33', '#15110d'];
+    bits = Array.from({ length: 34 }, (_, i) => {
+      const a = Math.PI * (1.05 + 0.9 * Math.random()), d = 140 + Math.random() * 330;
+      return `background:${colors[i % 5]};--dx:${Math.cos(a) * d * 0.7}px;--dy:${Math.sin(a) * d}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * 0.12}s`;
+    });
+    setTimeout(() => (bits = []), 1800);
+  }
+
+  const swell = (v) => { if (phase === 'ask' && !me.duck) split = v; };
+  $: isReveal = phase === 'match' || phase === 'clash';
+  $: pips = Array.from({ length: total }, (_, i) => (game.state.pips || [])[i] || (i === shown ? (isReveal ? phase : 'now') : ''));
+  $: word = (phase === 'clash' ? CLASH : MATCH)[Math.max(0, shown) % 5];
+  $: goLabel = iAmReady ? `Waiting for ${partnerName}…` : shown + 1 >= total ? 'See how you did' : 'Next one';
+  $: partnerTag = isReveal && canGo && theyAreReady && !iAmReady ? 'ready!' : them.tag;
+  $: say = phase === 'ask' ? `Round ${shown + 1} of ${total}` : phase === 'wait' ? (theirMove ? `${partnerName} has picked` : `${partnerName} is choosing`) : phase === 'match' ? `You matched. You both said ${prompt[picked === 'b' ? 1 : 0]}` : phase === 'clash' ? 'You clashed' : '';
 </script>
 
-{#key round}
-<div class="wyr" in:fly={{ y: $reducedMotion ? 0 : 14, duration: $reducedMotion ? 0 : 260 }}>
-  <p class="round-label">round {round + 1} of {game.state.prompts.length}</p>
-  <div class="pip-strip" aria-label="round history">
-    {#each game.state.pips || [] as pip}
-      <span class="pip {pip}"></span>
+<div class="stage-wrap">
+  <div class="stage {phase}" class:laugh class:shake class:fight={shake} style="--split: {split}; --fy: {fy}">
+    {#each ['a', 'b'] as side, i}
+      <button
+        class="side {side}" class:lost={phase === 'wait' && picked !== side}
+        style="--fit: {fit(prompt[i])}" disabled={phase !== 'ask'}
+        on:click={() => choose(side)}
+        on:pointerdown={() => swell(side === 'a' ? 54 : 46)}
+        on:pointerup={() => swell(50)} on:pointercancel={() => swell(50)} on:pointerleave={() => swell(50)}
+      ><span class="opt">{prompt[i]}</span></button>
     {/each}
+    {#key beat}<div class="or" class:beat={beat > 0} aria-hidden="true">or</div>{/key}
+
+    <button class="who me" class:duck={me.duck} class:peek={me.peek && phase === 'ask'} class:up={me.up} disabled={!canGo} aria-label="pull a face" on:click={pullFace}>
+      <Peep avatar={myAvatar} id={userId} face={me.face} bounce={me.hop} />
+      {#if me.tag}<span class="tag">{me.tag}</span>{/if}
+    </button>
+    <div class="who them" class:duck={them.duck} class:peek={them.peek && !isReveal} class:up={them.up}>
+      <Peep avatar={partnerAvatar} id={partnerId} face={them.face} />
+      {#if partnerTag === 'dots'}<span class="tag"><i></i><i></i><i></i></span>{:else if partnerTag}<span class="tag">{partnerTag}</span>{/if}
+    </div>
+
+    <div class="flood"></div>
+    {#each bits as b}<i class="bit" style={b}></i>{/each}
+    <p class="word" aria-hidden="true" style={word.length > 8 ? 'font-size: min(20cqw, 12cqh)' : ''}>{word}</p>
+    <p class="both" aria-hidden="true">{phase === 'match' ? `You both said: ${prompt[picked === 'b' ? 1 : 0]}` : ''}</p>
+
+    <div class="hud">
+      <div class="pips" aria-hidden="true">{#each pips as p}<span class={p}></span>{/each}</div>
+      <button aria-label={$soundEnabled ? 'mute sound' : 'turn sound on'} on:click={() => ($soundEnabled = !$soundEnabled)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="#15110d" />{#if $soundEnabled}<path d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />{:else}<path d="M16 9.500l5 5M21 9.500l-5 5" />{/if}</svg>
+      </button>
+      <button aria-label="game menu" on:click={onMenu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+    </div>
+
+    <button class="go" class:on={canGo} disabled={!canGo || iAmReady} on:click={next}>{goLabel}</button>
+    <div class="sr-only" role="status">{say}</div>
   </div>
-
-  {#if !reveal}
-    <div class="slam-row">
-      <button
-        class="slam-half a"
-        class:chosen={myChoice === 'a'}
-        class:waiting={myChoice && myChoice !== 'a'}
-        disabled={!!myChoice}
-        on:click={() => choose('a')}
-      >
-        {prompt[0]}
-      </button>
-      <div class="or-pill">or</div>
-      <button
-        class="slam-half b"
-        class:chosen={myChoice === 'b'}
-        class:waiting={myChoice && myChoice !== 'b'}
-        disabled={!!myChoice}
-        on:click={() => choose('b')}
-      >
-        {prompt[1]}
-      </button>
-    </div>
-    {#if !myChoice}
-      <p class="hint">tap the one you'd pick — {partnerName} can't see it until you've both chosen</p>
-    {/if}
-    {#if myChoice}
-      <p class="waiting-label" role="status">waiting on {partnerName}<span class="shimmer"></span></p>
-    {/if}
-  {:else}
-    <div class="reveal" class:match={reveal.mine === reveal.theirs}>
-      <p class="reveal-label">{reveal.mine === reveal.theirs ? 'you matched' : 'you clashed'}</p>
-      <p class="reveal-choices">you: {prompt[reveal.mine === 'a' ? 0 : 1]} · {partnerName}: {prompt[reveal.theirs === 'a' ? 0 : 1]}</p>
-      <button class="ready-btn" class:done={iAmReady} on:click={confirmReady} disabled={iAmReady}>
-        {iAmReady ? `waiting on ${partnerName}…` : 'next round'}
-      </button>
-    </div>
-  {/if}
 </div>
-{/key}
-
-<style>
-  .round-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin: 0; text-align: center; }
-  .hint { font-size: 13px; color: var(--text-soft); text-align: center; margin: 0; }
-  .wyr {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px;
-  }
-
-  .pip-strip {
-    display: flex;
-    gap: 4px;
-    /* trace beat (D2) — overlaps the header below it rather than sitting flush */
-    margin-bottom: -6px;
-    z-index: 1;
-  }
-  .pip {
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
-  }
-  .pip.match { background: var(--accent-freesia); }
-  .pip.clash { background: var(--danger); }
-
-  .slam-row {
-    position: relative;
-    display: flex;
-    min-height: 220px;
-  }
-
-  .slam-half {
-    flex: 1;
-    border: 4px solid #000;
-    box-shadow: 4px 4px 0 0 #000;
-    color: var(--text);
-    background: var(--surface);
-    font-family: var(--font-body);
-    font-size: 18px;
-    font-weight: 500;
-    padding: 24px;
-    cursor: pointer;
-    transition: flex 0.35s cubic-bezier(0.2, 1.1, 0.3, 1), background 0.2s;
-  }
-  .slam-half.a { border-color: var(--accent-blue-atoll); }
-  .slam-half.b { border-color: var(--accent-fruit-dove); }
-  .slam-half.chosen { flex: 1.6; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
-  .slam-half.b.chosen { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove, #fff); }
-  .slam-half.waiting { flex: 0.5; opacity: 0.5; }
-
-  .or-pill {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--bg);
-    color: var(--text-soft);
-    font-family: var(--font-display);
-    font-size: 12px;
-    padding: 6px 12px;
-    border: 3px solid #000;
-    z-index: 2;
-  }
-
-  .waiting-label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--text-soft);
-    text-align: center;
-  }
-
-  .reveal { text-align: center; }
-  .reveal-label { font-family: var(--font-display); font-size: 14px; }
-  .reveal.match .reveal-label { color: var(--accent-freesia); }
-  .reveal:not(.match) .reveal-label { color: var(--accent-orange-pop); }
-  .reveal-choices { font-size: 13px; color: var(--text-soft); margin: 8px 0 20px; }
-
-  .ready-btn {
-    font-family: var(--font-display);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    background: var(--accent-summer-green);
-    color: var(--on-accent-summer-green);
-    border: 3px solid #000;
-    padding: 14px 28px;
-    cursor: pointer;
-    box-shadow: 5px 6px 0 0 #000;
-  }
-  .ready-btn.done { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: translate(5px, 6px); }
-</style>

@@ -27,14 +27,14 @@
     background: var(--surface);
     padding: 24px;
     z-index: 91;
-    box-shadow: 5px 6px 0 0 #000;
+    box-shadow: 0 4px 0 0 #00000059;
   }
   .msg { font-family: var(--font-body); font-size: 15px; margin: 0 0 20px; }
   .row { display: flex; gap: 10px; justify-content: flex-end; }
   .btn {
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.02em; border: none; padding: 12px 20px; cursor: pointer;
-    box-shadow: 4px 5px 0 0 #000; font-size: 12px;
+    font-family: var(--font-display); font-weight: 400; 
+    border: none; padding: 12px 20px; cursor: pointer;
+    box-shadow: 0 4px 0 0 #00000059; font-size: 20px;
   }
   .btn.cancel { background: var(--surface-2); color: var(--text); }
   .btn.action { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }

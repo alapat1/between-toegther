@@ -148,17 +148,17 @@
     padding: 32px 24px 0;
   }
   .offline-card { padding: 64px 24px; display: flex; flex-direction: column; gap: 12px; }
-  .oc-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin: 0; }
+  .oc-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
   .oc-sub { color: var(--text-soft); line-height: 1.5; margin: 0; }
-  .oc-btn { margin-top: 8px; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); border: none; padding: 16px; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; cursor: pointer; box-shadow: 5px 6px 0 0 #000; }
-  .update-banner { display: block; width: 100%; border: none; background: var(--accent-summer-green); color: var(--on-accent-summer-green); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; padding: 12px; cursor: pointer; position: sticky; top: 0; z-index: 60; }
-  .help-link { display: block; margin: 28px 24px 0; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; padding: 8px 0; text-decoration: underline; }
+  .oc-btn { margin-top: 8px; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); border: none; padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
+  .update-banner { display: block; width: 100%; border: none; background: var(--accent-summer-green); color: var(--on-accent-summer-green); font-family: var(--font-mono); font-size: 14px; padding: 12px; cursor: pointer; position: sticky; top: 0; z-index: 60; }
+  .help-link { display: block; margin: 28px 24px 0; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; text-decoration: underline; }
   header.compact { padding: 14px 24px 0; }
-  header.compact h1 { font-size: 13px; letter-spacing: 0.04em; opacity: 0.7; }
+  header.compact h1 { font-size: 13px; opacity: 0.7; }
   h1 {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 16px;
+    font-weight: 400;
+    font-size: 20px;
     margin: 0;
   }
 </style>

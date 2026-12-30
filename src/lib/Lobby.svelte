@@ -30,15 +30,15 @@
   <div class="players">
     <div class="player p1">
       <Avatar avatar={me?.avatar} id={me?.id || 'me'} size={48} />
-      <span class="who"><span class="tag">P1</span><span class="nm">{me?.name || 'you'}</span></span>
+      <span class="who"><span class="tag">you</span><span class="nm">{me?.name || 'you'}</span></span>
     </div>
     {#if partner}
       <div class="player p2">
         <Avatar avatar={partner.avatar} id={partner.id} size={48} />
-        <span class="who"><span class="tag">P2 · {partnerStatus === "away" ? "away" : "here"}</span><span class="nm">{partner.name}</span></span>
+        <span class="who"><span class="tag">{partnerStatus === "away" ? "away" : "here"}</span><span class="nm">{partner.name}</span></span>
       </div>
     {:else}
-      <div class="player empty"><span class="who"><span class="tag">P2</span><span class="nm">waiting<span class="blink">_</span></span></span></div>
+      <div class="player empty"><span class="who"><span class="tag">your person</span><span class="nm">not here yet</span></span></div>
     {/if}
   </div>
 
@@ -50,7 +50,7 @@
     </div>
   {/if}
   {#if !picked}
-    <h2 class="select">select<br>game</h2>
+    <h2 class="select">pick a game</h2>
     <div class="menu">
       <button class="row" style="--c: var(--accent-blue-atoll)" on:click={() => (picked = 'wyr')}>
         <span class="ico"><Icon name="wyr" size={36} /></span>
@@ -93,35 +93,29 @@
 <style>
   .lobby { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
 
-  .players { display: flex; gap: 12px; }
-  .player { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--surface); border: 4px solid var(--c); box-shadow: 4px 4px 0 var(--c); }
-  .player.p1 { --c: var(--accent-blue-atoll); }
-  .player.p2 { --c: var(--accent-summer-green); }
-  .player.empty { --c: var(--line); border-style: dashed; box-shadow: none; min-height: 72px; }
-  .player :global(.avatar) { border: 3px solid var(--bg); outline: 3px solid var(--c); image-rendering: pixelated; }
-  .who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .tag { font-family: var(--font-display); font-size: 8px; color: var(--c); }
-  .nm { font-size: 20px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .blink { animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
+  .players { display: flex; gap: 10px; }
+  .player { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+  .player.empty { min-height: 56px; padding: 0 14px; border: 2px dashed var(--line); border-radius: var(--radius); }
+  .player :global(.avatar) { border-radius: 50%; }
+  .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .tag { font-size: 14px; color: var(--text-soft); }
+  .nm { font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .select { margin: 6px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 14px; line-height: 1.6; color: var(--accent-freesia); text-shadow: 3px 3px 0 var(--accent-blue-atoll); }
+  .select { margin: 8px 0 0; font: 400 30px/1.1 var(--font-display); }
 
   .menu { display: flex; flex-direction: column; gap: 10px; }
   .row {
-    display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
-    background: var(--surface); color: var(--text); border: 4px solid var(--line);
-    padding: 10px 12px; font-family: var(--font-body);
+    display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer;
+    background: var(--c); color: #15110d; border: 0; border-radius: var(--radius);
+    padding: 14px 16px; font-family: var(--font-body); transition: scale 0.12s ease-out;
   }
-  .row:hover, .row:focus-visible { border-color: var(--c); box-shadow: 4px 4px 0 var(--c); }
-  .row:active { transform: translate(2px, 2px); box-shadow: none; }
-  .ico { color: var(--c); display: inline-flex; }
-  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .t { font-family: var(--font-display); font-size: 11px; line-height: 1.5; text-transform: uppercase; }
-  .d { font-size: 17px; color: var(--text-soft); }
-  .row > :global(.px-icon:last-child) { color: var(--text-soft); }
+  .row:active { scale: 0.98; }
+  .ico { display: inline-flex; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .t { font: 400 22px/1.15 var(--font-display); }
+  .d { font-size: 15px; font-weight: 500; }
 
-  .solo-card { background: var(--surface); border: 4px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .solo-title { font-family: var(--font-display); font-size: 11px; line-height: 1.6; margin: 0; text-transform: uppercase; }
-  .solo-sub { color: var(--text-soft); font-size: 17px; margin: 0; }
+  .solo-card { background: var(--surface); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .solo-title { font: 400 22px/1.2 var(--font-display); margin: 0; }
+  .solo-sub { color: var(--text-soft); font-size: 16px; margin: 0; }
 </style>

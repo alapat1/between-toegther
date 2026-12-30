@@ -73,10 +73,10 @@
     background: var(--surface); color: var(--text); border: 2px solid transparent; padding: 12px 14px;
     font-family: var(--font-body);
   }
-  .mode-opt strong { font-family: var(--font-display); font-size: 13px; }
-  .mode-opt span { font-size: 12px; color: var(--text-soft); }
+  .mode-opt strong { font-family: var(--font-display); font-size: 20px; }
+  .mode-opt span { font-size: 14px; color: var(--text-soft); }
   .mode-opt.active { border-color: var(--cab-accent); }
-  .light-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); }
+  .light-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
   .cabinet {
     border: 2px solid var(--cab-accent);
     padding: 20px;
@@ -86,16 +86,15 @@
   }
   .marquee {
     font-family: var(--font-display);
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: 14px;
+    font-weight: 400;
+    font-size: 20px;
     color: var(--cab-accent);
     /* midground plate the dials overlap below (D1) */
     margin-bottom: -6px;
   }
   .dial-row { display: flex; align-items: center; gap: 10px; }
-  .dial-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); flex: 1; }
-  .dial-readout { font-family: var(--font-mono); font-size: 12px; min-width: 60px; text-align: right; }
+  .dial-label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); flex: 1; }
+  .dial-readout { font-family: var(--font-mono); font-size: 14px; min-width: 60px; text-align: right; }
   .ready-lights { display: flex; gap: 18px; }
   .light { width: 10px; height: 10px; border-radius: 0; background: var(--surface-2); }
   .light.on { background: var(--accent-summer-green); }

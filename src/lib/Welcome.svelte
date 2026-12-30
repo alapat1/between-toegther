@@ -31,10 +31,10 @@
 
 <style>
   .welcome { padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 22px; align-items: stretch; min-height: 70vh; }
-  .skip { align-self: flex-end; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
+  .skip { align-self: flex-end; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; }
   .card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; animation: rise 0.35s ease-out; }
   .icon { color: var(--accent-freesia); }
-  h2 { font-family: var(--font-display); font-size: 16px; margin: 0; line-height: 1.1; }
+  h2 { font-family: var(--font-display); font-size: 20px; margin: 0; line-height: 1.1; }
   p { color: var(--text-soft); font-size: 16px; line-height: 1.5; margin: 0; }
   .dots { display: flex; gap: 8px; }
   .dot { width: 8px; height: 8px; border-radius: 0; background: var(--surface-2); }

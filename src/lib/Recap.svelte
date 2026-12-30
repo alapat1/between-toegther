@@ -4,11 +4,12 @@
   // renders here instead of snapping straight to the lobby. Scoreboard +
   // rematch (re-sends the same invite config) + back to lobby.
   import { onMount } from 'svelte';
+  import WYRResult from '../games/wyr/WYRResult.svelte';
   import { sfx } from '../engine/sound.js';
   import { summarizeGame } from '../engine/summary.js';
   import { shareCard } from '../engine/shareCard.js';
   import { toast } from '../engine/toast.js';
-  onMount(() => sfx('win'));
+  onMount(() => { if (game.game_type !== 'wyr') sfx('win'); });
   export let game;        // the FINAL game_sessions row (ended)
   export let userId;
   export let partnerId;
@@ -68,18 +69,13 @@
   const TITLES = { wyr: 'would you rather', tod: 'truth or dare', spin: 'spin', fs: 'finger smash' };
 </script>
 
+{#if type === 'wyr'}
+<WYRResult {game} {userId} {partnerId} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
+{:else}
 <div class="recap">
   <p class="over-label">{TITLES[type] || type} · done</p>
 
-  {#if type === 'wyr'}
-    <p class="headline">{matches} of {pips.length} matched</p>
-    <div class="pip-trace" aria-label="round history">
-      {#each pips as pip}
-        <span class="pip {pip}"></span>
-      {/each}
-    </div>
-    <p class="sub">{matches > pips.length / 2 ? 'scarily in sync.' : matches === 0 ? 'complete opposites. somehow it works.' : 'enough clashes to stay interesting.'}</p>
-  {:else if type === 'tod'}
+  {#if type === 'tod'}
     <p class="headline">{s.totalRounds || '—'} rounds · {s.theme}</p>
     <div class="score-row">
       <div class="score-cell"><span class="num">{mySkips}</span><span class="who">skips — you</span></div>
@@ -100,6 +96,7 @@
     <button class="act rematch-btn" on:click={rematch}>rematch</button>
   </div>
 </div>
+{/if}
 
 <style>
   .recap {
@@ -108,10 +105,10 @@
     min-height: 55vh; text-align: center;
   }
   .over-label {
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--text-soft);
+    font-family: var(--font-mono); font-size: 14px; 
+    color: var(--text-soft);
   }
-  .headline { font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+  .headline { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
   .sub { color: var(--text-soft); font-size: 14px; }
   .pip-trace { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .pip { width: 10px; height: 10px; border-radius: 0; }
@@ -122,15 +119,15 @@
     background: var(--surface); padding: 18px 28px; display: flex;
     flex-direction: column; gap: 4px; min-width: 110px;
   }
-  .score-cell.won { background: var(--surface-2); box-shadow: 4px 5px 0 0 #000; }
-  .num { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
-  .who { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--text-soft); }
+  .score-cell.won { background: var(--surface-2); box-shadow: 0 4px 0 0 #00000059; }
+  .num { font-family: var(--font-display); font-weight: 400; font-size: 24px; }
+  .who { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
   .actions { display: flex; gap: 12px; margin-top: auto; width: 100%; flex-wrap: wrap; }
   .share-btn { width: 100%; background: var(--surface-2); color: var(--text); }
   .act {
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.02em; border: none; padding: 16px 20px; cursor: pointer;
-    box-shadow: 5px 6px 0 0 #000; font-size: 13px;
+    font-family: var(--font-display); font-weight: 400; 
+    border: none; padding: 16px 20px; cursor: pointer;
+    box-shadow: 0 4px 0 0 #00000059; font-size: 20px;
   }
   .done-btn { background: var(--surface-2); color: var(--text); }
   .rematch-btn { background: var(--accent-summer-green); color: var(--on-accent-summer-green); flex: 1; }

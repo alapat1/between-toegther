@@ -63,9 +63,9 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 16px 24px 0;
   }
-  .name { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 14px; }
-  .edit-taste { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; cursor: pointer; }
+  .name { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+  .edit-taste { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; }
   .tabs { display: flex; gap: 8px; padding: 0 24px; }
-  .tab { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; padding: 8px 16px; cursor: pointer; }
+  .tab { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; padding: 8px 16px; cursor: pointer; }
   .tab.on { background: var(--accent-orange-pop); color: var(--on-accent-orange-pop); }
 </style>

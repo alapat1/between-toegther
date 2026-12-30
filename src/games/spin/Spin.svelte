@@ -76,7 +76,7 @@
   .spin { padding: 24px; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center; min-height: 60vh; justify-content: center; }
   .meta {
     display: flex; justify-content: space-between; width: 100%;
-    font-family: var(--font-mono); font-size: 11px; color: var(--text-soft);
+    font-family: var(--font-mono); font-size: 14px; color: var(--text-soft);
   }
   .wheel-chip { color: var(--accent-freesia); line-height: 0; }
   .wheel-chip.small { font-size: 32px; opacity: 0.6; }

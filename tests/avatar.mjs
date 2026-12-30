@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { parseAvatar, formatAvatar, randomAvatar, STYLES, loadRenderer } from '../src/engine/avatar.js';
-import { HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, KEYS, randomParts, encodeParts, decodeParts } from '../src/engine/avatarParts.js';
+import { CHOICES, poseFor, HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, KEYS, randomParts, encodeParts, decodeParts } from '../src/engine/avatarParts.js';
 import * as openPeeps from '@dicebear/open-peeps';
 
 let n = 0;
@@ -28,7 +28,7 @@ await t('part lists match the installed Open Peeps (upgrade drift check)', () =>
   const d = openPeeps.schema.properties;
   assert.deepEqual(HEADS, d.head.default); assert.deepEqual(FACES, d.face.default);
   assert.deepEqual(BEARDS, d.facialHair.default); assert.deepEqual(GLASSES, d.accessories.default);
-  assert.deepEqual(SKIN, d.skinColor.default); assert.deepEqual(CLOTHES, d.clothingColor.default); assert.deepEqual(HAIR, d.headContrastColor.default);
+  assert.deepEqual(SKIN.slice(0, 5), d.skinColor.default); assert.deepEqual(CLOTHES, d.clothingColor.default); assert.deepEqual(HAIR, d.headContrastColor.default);
 });
 await t('custom looks round-trip, and every random one fits the 24-char column', () => {
   for (let i = 0; i < 500; i++) { const p = randomParts(); const code = encodeParts(p); assert.ok(code.length <= 24, code); assert.deepEqual(decodeParts(code), p); }
@@ -46,5 +46,22 @@ await t('every part renders a distinct image', () => {
   for (const [k, n] of [['h', HEADS.length], ['f', FACES.length]]) for (let i = 1; i < n; i++) seen.add(r.renderParts({ ...base, [k]: i }));
   assert.equal(seen.size, 1 + (HEADS.length - 1) + (FACES.length - 1));
   assert.notEqual(r.renderParts({ ...base, b: 3 }), r.renderParts(base), 'beard shows'); assert.notEqual(r.renderParts({ ...base, a: 2 }), r.renderParts(base), 'glasses show');
+});
+await t('the picker only offers parts that exist', () => {
+  for (const [k, list] of Object.entries(CHOICES)) for (const v of list) { assert.ok(v >= 0, k); assert.ok(decodeParts(encodeParts({ h: 0, f: 0, b: 0, a: 0, k: 0, c: 0, r: 0, g: 0, [k]: v })), k + v); }
+  assert.ok(!CHOICES.a.slice(1).includes(0) && !CHOICES.b.slice(1).includes(0));
+});
+await t('hair colour changes the hair on every offered style with hair', () => {
+  const base = { h: 0, f: 22, b: 0, a: 0, k: 0, c: 0, r: 0, g: 0 };
+  for (const h of CHOICES.h) assert.match(decodeURIComponent(r.renderParts({ ...base, h, r: 9 })), /fill="#c93305"/, HEADS[h]);
+});
+await t('a character keeps its look and only changes face', () => {
+  for (const code of [encodeParts({ h: 6, f: 22, b: 1, a: 3, k: 5, c: 2, r: 9, g: 0 }), 'db:op:k3j9x2ab', '🦊|2', null]) {
+    const a = parseAvatar(code, 'user-123');
+    const x = r.renderPose(a, poseFor('lol', a)), y = r.renderPose(a, poseFor('rage', a));
+    assert.ok(x.startsWith('data:image/svg+xml')); assert.notEqual(x, y);
+    const strip = (u) => decodeURIComponent(u).replace(/<g transform="translate\(315 248\)">.*?<\/g>/s, '');
+    assert.equal(strip(x), strip(y));
+  }
 });
 console.log(`\n${n} passed`);

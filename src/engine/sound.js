@@ -17,7 +17,7 @@ function audio() {
   return ctx;
 }
 
-function tone(freq, start, dur, type = 'sine', vol = 0.06) {
+function tone(freq, start, dur, type = 'sine', vol = 0.06, to = 0) {
   const c = audio();
   if (!c) return;
   const o = c.createOscillator();
@@ -25,6 +25,7 @@ function tone(freq, start, dur, type = 'sine', vol = 0.06) {
   o.type = type;
   o.frequency.value = freq;
   const t = c.currentTime + start;
+  if (to) { o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + dur); }
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -38,8 +39,11 @@ const SOUNDS = {
   blip: () => tone(760, 0, 0.04, 'square', 0.025),
   tick: () => tone(440, 0, 0.08, 'sine', 0.05),
   go: () => { tone(660, 0, 0.1, 'triangle'); tone(990, 0.1, 0.18, 'triangle'); },
-  match: () => { tone(523, 0, 0.12, 'triangle'); tone(659, 0.1, 0.12, 'triangle'); tone(784, 0.2, 0.2, 'triangle'); },
-  clash: () => { tone(330, 0, 0.14, 'sawtooth', 0.04); tone(247, 0.12, 0.2, 'sawtooth', 0.04); },
+  match: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.28, 'triangle', 0.15)),
+  clash: () => { tone(170, 0, 0.4, 'sawtooth', 0.1, 60); tone(233, 0.05, 0.35, 'square', 0.05, 82); },
+  pop: () => tone(260, 0, 0.13, 'triangle', 0.18, 620),
+  duck: () => tone(420, 0, 0.12, 'triangle', 0.1, 180),
+  lock: () => tone(660, 0, 0.07, 'square', 0.05),
   spin: () => { for (let i = 0; i < 8; i++) tone(300 + i * 40, i * 0.12, 0.07, 'square', 0.025); },
   win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle')); }
 };
