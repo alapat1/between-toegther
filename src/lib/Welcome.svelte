@@ -5,8 +5,8 @@
   export let onDone;
 
   const cards = [
-    { icon: 'users', title: 'a space for two', body: 'open a private space and share its code with one person. it’s only ever the two of you.' },
-    { icon: 'gamepad', title: 'play together, live', body: 'would you rather, truth or dare, spin the wheel, finger smash. pick one, invite them, and play at the same time.' },
+    { icon: 'users', title: 'a space for two', body: 'send your person one link. join once and you stay connected, just the two of you.' },
+    { icon: 'gamepad', title: 'play together, live', body: 'would you rather, truth or dare, spin the wheel, finger smash. pick one, they get your invite, and you play at the same time.' },
     { icon: 'key', title: 'no sign-up needed', body: 'we keep you signed in on this device. keep your space code handy — it’s how you get back in on a new phone.' }
   ];
   let i = 0;

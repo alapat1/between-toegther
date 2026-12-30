@@ -4,9 +4,11 @@
   // when you're sitting next to each other.
   import qrcode from 'qrcode-generator';
   import { toast } from '../engine/toast.js';
+  import { inviteLink } from '../engine/link.js';
   export let code;
+  export let me = null; // { name, avatar }: shown to whoever opens the link
 
-  $: link = `${location.origin}${location.pathname}#/r/${code}`;
+  $: link = inviteLink(location.origin + location.pathname, code, me);
   $: svg = (() => {
     const qr = qrcode(0, 'M');
     qr.addData(link);
@@ -18,7 +20,7 @@
 
   async function share() {
     try {
-      await navigator.share({ title: 'between & together', text: 'come join me — open this link to join our space:', url: link });
+      await navigator.share({ title: 'between & together', text: 'come play with me:', url: link });
     } catch (e) { /* user closed the sheet */ }
   }
   function copy() {
@@ -48,9 +50,9 @@
   .label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); margin: 0; }
   .code { font-family: var(--font-mono); font-size: 28px; margin: 0; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  button { background: var(--surface-2); color: var(--text); border: none; padding: 12px 16px; font-family: var(--font-display); font-weight: 400; font-size: 20px; cursor: pointer; }
+  button { background: var(--surface-2); color: var(--text); border: none; border-radius: var(--radius); padding: 14px 18px; font-family: var(--font-display); font-weight: 400; font-size: 20px; cursor: pointer; }
   button.primary { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
-  .qr { background: #fff; padding: 8px; width: 200px; height: 200px; }
+  .qr { border-radius: 12px; background: #fff; padding: 8px; width: 200px; height: 200px; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
   .hint { font-size: 14px; color: var(--text-soft); margin: 0; }
 </style>

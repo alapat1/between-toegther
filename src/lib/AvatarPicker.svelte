@@ -7,6 +7,7 @@
   import Avatar from './Avatar.svelte';
   export let value = null;      // "dc:12.7.0.3.2.1.4.2" (or an older avatar)
   export let id = '';
+  export let preview = true; // off when the screen already shows the character
   export let onChange = (v) => {};
 
   loadRenderer();
@@ -38,7 +39,7 @@
 
 <div class="picker">
   <div class="top">
-    <Avatar avatar={value} {id} size={96} />
+    {#if preview}<Avatar avatar={value} {id} size={96} />{/if}
     <button type="button" class="surprise" on:click={surprise}><Icon name="zap" size={18} /> surprise me</button>
   </div>
 

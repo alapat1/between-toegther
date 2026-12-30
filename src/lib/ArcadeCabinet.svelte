@@ -14,22 +14,22 @@
   export let showModeToggle = false; // truth or dare: who picks truth/dare
   export let partnerPresent = false;
   export let partnerName = 'your person';
+  export let onBack = () => {};
   export let onStart; // (rounds, heat) => void — sends an invite, doesn't start directly
 
   let rounds = roundPresets[1] ?? roundPresets[0];
   let heat = 1; // 0=casual .. 3=unfiltered
   const heatLabels = ['casual', 'playful', 'romantic', 'unfiltered'];
   let mode = 'self'; // 'self' | 'dealer'
-  let sent = false;
 
   function sendInvite() {
-    sent = true;
     if (partnerPresent) onStart(rounds, heatLabels[heat], mode);
   }
 </script>
 
 <div class="cabinet" style="--cab-accent: {accent}; --cab-on-accent: {onAccent};">
-  <div class="marquee">{title}</div>
+  <button type="button" class="back" on:click={onBack}>← all games</button>
+  <h2 class="marquee">{title}</h2>
 
   <div class="dial-row">
     <label class="dial-label" for="rounds">rounds</label>
@@ -56,13 +56,8 @@
     </div>
   {/if}
 
-  <div class="ready-lights">
-    <span class="light-label"><span class="light" class:on={sent}></span>invite sent</span>
-    <span class="light-label"><span class="light" class:on={partnerPresent}></span>{partnerName} is here</span>
-  </div>
-
   <PlateButton accent={partnerPresent ? accent : 'var(--surface-2)'} onAccent={partnerPresent ? onAccent : 'var(--text-soft)'} disabled={!partnerPresent} on:click={sendInvite}>
-    {partnerPresent ? `invite ${partnerName}` : 'waiting for someone to join…'}
+    {partnerPresent ? `ask ${partnerName} to play` : 'waiting for someone to join…'}
   </PlateButton>
 </div>
 
@@ -70,32 +65,20 @@
   .mode-row { display: flex; flex-direction: column; gap: 8px; }
   .mode-opt {
     display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer;
-    background: var(--surface); color: var(--text); border: 2px solid transparent; padding: 12px 14px;
+    background: var(--surface); color: var(--text); border: 2px solid transparent; padding: 14px 16px; border-radius: var(--radius);
     font-family: var(--font-body);
   }
   .mode-opt strong { font-family: var(--font-display); font-size: 20px; }
   .mode-opt span { font-size: 14px; color: var(--text-soft); }
   .mode-opt.active { border-color: var(--cab-accent); }
-  .light-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
+  .back { align-self: flex-start; background: none; border: 0; color: var(--text-soft); font: 700 16px var(--font-body); padding: 0; min-height: 44px; cursor: pointer; }
   .cabinet {
-    border: 2px solid var(--cab-accent);
-    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .marquee {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 20px;
-    color: var(--cab-accent);
-    /* midground plate the dials overlap below (D1) */
-    margin-bottom: -6px;
-  }
+  .marquee { font: 400 34px/1.05 var(--font-display); color: var(--cab-accent); margin: -8px 0 0; }
   .dial-row { display: flex; align-items: center; gap: 10px; }
   .dial-label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); flex: 1; }
   .dial-readout { font-family: var(--font-mono); font-size: 14px; min-width: 60px; text-align: right; }
-  .ready-lights { display: flex; gap: 18px; }
-  .light { width: 10px; height: 10px; border-radius: 0; background: var(--surface-2); }
-  .light.on { background: var(--accent-summer-green); }
 </style>

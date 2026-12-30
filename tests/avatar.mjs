@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { parseAvatar, formatAvatar, randomAvatar, STYLES, loadRenderer } from '../src/engine/avatar.js';
+import { inviteLink, parseHash } from '../src/engine/link.js';
 import { CHOICES, poseFor, HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, KEYS, randomParts, encodeParts, decodeParts } from '../src/engine/avatarParts.js';
 import * as openPeeps from '@dicebear/open-peeps';
 
@@ -63,5 +64,12 @@ await t('a character keeps its look and only changes face', () => {
     const strip = (u) => decodeURIComponent(u).replace(/<g transform="translate\(315 248\)">.*?<\/g>/s, '');
     assert.equal(strip(x), strip(y));
   }
+});
+await t('invite links carry who sent them, survive odd names, and old links still work', () => {
+  const link = inviteLink('https://x.dev/', 'ABCD', { name: 'Zoë & Sam #1', avatar: 'dc:6.22.0.3.4.1.5.0' });
+  assert.deepEqual(parseHash(link.slice(link.indexOf('#'))), { code: 'ABCD', inviter: { name: 'Zoë & Sam #1', avatar: 'dc:6.22.0.3.4.1.5.0' } });
+  assert.deepEqual(parseHash('#/r/abcd'), { code: 'ABCD', inviter: null });
+  assert.equal(parseHash('#/nope'), null); assert.equal(parseHash(''), null);
+  assert.equal(parseHash('#/r/ABCD?from=' + 'x'.repeat(99)).inviter.name.length, 24);
 });
 console.log(`\n${n} passed`);

@@ -1,11 +1,12 @@
 <script>
+  import { onDestroy } from 'svelte';
   // flows.md §2.5 — orbit hub arrangement. Simplified to a row for this pass
   // (no orbit physics yet); picking a game opens its ArcadeCabinet.
   import ArcadeCabinet from './ArcadeCabinet.svelte';
   import InviteShare from './InviteShare.svelte';
   import InstallHint from './InstallHint.svelte';
   import Icon from './Icon.svelte';
-  import Avatar from './Avatar.svelte';
+  import Peep from './Peep.svelte';
 
   export let partnerPresent;
   export let partnerStatus = null;
@@ -23,30 +24,38 @@
   // No host/joiner split (2026-07-10 rethink) — either partner can propose
   // any game; Room.svelte turns the "start" call into an invite the other
   // partner accepts or declines, rather than starting it immediately.
+  $: away = !partner || partnerStatus === 'away' || !partnerStatus;
+  // Someone arriving is worth a grin.
+  let cheer = false, wasAway = true, t;
+  $: if (away !== wasAway) { wasAway = away; clearTimeout(t); cheer = !away; if (cheer) t = setTimeout(() => (cheer = false), 2200); }
+  onDestroy(() => clearTimeout(t));
+
   let picked = null; // 'wyr' | 'tod' | 'spin' | 'fs' | null
 </script>
 
 <div class="lobby">
-  <div class="players">
-    <div class="player p1">
-      <Avatar avatar={me?.avatar} id={me?.id || 'me'} size={48} />
-      <span class="who"><span class="tag">you</span><span class="nm">{me?.name || 'you'}</span></span>
+  <div class="scene">
+    <div class="player">
+      <div class="body"><Peep avatar={me?.avatar} id={me?.id || 'me'} face={cheer ? 'big' : 'rest'} /></div>
     </div>
     {#if partner}
-      <div class="player p2">
-        <Avatar avatar={partner.avatar} id={partner.id} size={48} />
-        <span class="who"><span class="tag">{partnerStatus === "away" ? "away" : "here"}</span><span class="nm">{partner.name}</span></span>
+      <div class="player them" class:away>
+        <div class="body"><Peep avatar={partner.avatar} id={partner.id} face={cheer ? 'big' : 'rest'} /></div>
       </div>
     {:else}
-      <div class="player empty"><span class="who"><span class="tag">your person</span><span class="nm">not here yet</span></span></div>
+      <div class="player"><span class="gap" aria-hidden="true">?</span></div>
     {/if}
+  </div>
+  <div class="names">
+    <span><b>{me?.name || 'you'}</b>you</span>
+    <span>{#if partner}<b>{partner.name}</b>{away ? 'not here right now' : 'here now'}{:else}<b>your person</b>not here yet{/if}</span>
   </div>
 
   {#if !partnerPresent}
     <div class="solo-card">
-      <p class="solo-title">you're the first one here</p>
-      <p class="solo-sub" role="status">share this with one person. the games unlock the moment they join.</p>
-      <InviteShare code={roomCode} />
+      <p class="solo-title">bring your person in</p>
+      <p class="solo-sub" role="status">send them this once. after that you stay connected, every time you both open the app.</p>
+      <InviteShare code={roomCode} {me} />
     </div>
   {/if}
   {#if !picked}
@@ -79,27 +88,32 @@
       </button>
     </div>
   {:else if picked === 'wyr'}
-    <ArcadeCabinet title="would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
   {:else if picked === 'tod'}
-    <ArcadeCabinet title="truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode) => onStartTOD(rounds, heat, mode)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode) => onStartTOD(rounds, heat, mode)} />
   {:else if picked === 'spin'}
-    <ArcadeCabinet title="spin" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="spin" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
   {:else if picked === 'fs'}
-    <ArcadeCabinet title="finger smash" accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" roundPresets={[3, 5, 9]} {partnerPresent} {partnerName} onStart={(rounds) => onStartFS(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="finger smash" accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" roundPresets={[3, 5, 9]} {partnerPresent} {partnerName} onStart={(rounds) => onStartFS(rounds)} />
   {/if}
 </div>
 <InstallHint />
 
 <style>
-  .lobby { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .lobby { padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
 
-  .players { display: flex; gap: 10px; }
-  .player { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
-  .player.empty { min-height: 56px; padding: 0 14px; border: 2px dashed var(--line); border-radius: var(--radius); }
-  .player :global(.avatar) { border-radius: 50%; }
-  .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-  .tag { font-size: 14px; color: var(--text-soft); }
-  .nm { font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scene { margin: 0 -20px; height: 168px; background: var(--accent-freesia); display: flex; justify-content: center; align-items: flex-end; overflow: hidden; }
+  .player { width: 164px; height: 164px; position: relative; }
+  .body { width: 100%; height: 100%; transition: translate 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); animation: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+  .body :global(img) { width: 100%; height: 100%; display: block; }
+  .them .body { animation-delay: 0.15s; }
+  .them :global(img) { scale: -1 1; }
+  .away .body { translate: 0 52%; }
+  @keyframes pop { from { translate: 0 100%; } }
+  .gap { position: absolute; inset: auto 32px 24px; height: 100px; border: 3px dashed #15110d66; border-radius: 50px; display: grid; place-items: center; color: #15110d99; font: 400 40px var(--font-display); }
+  .names { display: flex; text-align: center; margin-top: -6px; }
+  .names span { flex: 1; min-width: 0; font-size: 15px; color: var(--text-soft); display: flex; flex-direction: column; }
+  .names b { font-size: 18px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .select { margin: 8px 0 0; font: 400 30px/1.1 var(--font-display); }
 

@@ -20,7 +20,9 @@
   import { online, catchUpOnSubscribe } from '../engine/connection.js';
   import { nameOr } from '../engine/copy.js';
   import { focusOnMount } from '../engine/a11y.js';
-  import Avatar from '../lib/Avatar.svelte';
+  import Peep from '../lib/Peep.svelte';
+  import GameInvite from '../lib/GameInvite.svelte';
+  import { inviteLink } from '../engine/link.js';
   import HowToPlay from '../lib/HowToPlay.svelte';
   import History from '../lib/History.svelte';
   import Info from '../lib/Info.svelte';
@@ -28,10 +30,11 @@
   import * as spinEngine from '../games/spin/engine.js';
   import * as fsEngine from '../games/fingersmash/engine.js';
 
-  const GAME_LABEL = { wyr: 'would you rather', tod: 'truth or dare', spin: 'spin the wheel', fs: 'finger smash' };
 
   export let code;
   export let userId;
+  export let inviter = null;     // { name, avatar } when opened from a personal link
+  export let joinProblem = null; // why joining from the link failed, if it did
 
   let room = null;
   let game = null;
@@ -68,7 +71,7 @@
   $: myView = game ? 'game' : screeningOpen ? 'screening' : 'lobby';
   $: if (presence) presence.setStatus(myView);
   // These screens take over the whole phone, so banners and the menu float above them.
-  $: onStage = (game?.game_type === 'wyr' || (!game && !invite && recap?.game_type === 'wyr')) && !settingsOpen;
+  $: onStage = (game?.game_type === 'wyr' || (!game && recap?.game_type === 'wyr')) && !settingsOpen;
   // Attach where-we-were context to every logged error.
   $: setErrorContext({ roomId: room?.id || null, gameType: game?.game_type || null, view: myView });
 
@@ -99,7 +102,7 @@
 
   async function refresh() {
     const res = await loadRoom(code);
-    if (!res.ok) { loading = false; if (!room) joinState = 'prompt'; return; }
+    if (!res.ok) { loading = false; if (!room) joinState = { 'room-full': 'full', 'no-such-room': 'missing', unknown: 'error' }[joinProblem] || 'prompt'; return; }
     room = res.room;
     game = await reconcileActiveGame(room.id);
     invite = game ? null : await fetchActiveInvite(room.id);
@@ -192,10 +195,18 @@
       }
     } else {
       const prevId = game?.id;
+      const sent = !answeringInvite && invite?.invited_by === userId ? invite : null;
       game = null;
       if (prevId && !recap) await handleGameGone(prevId);
       invite = await fetchActiveInvite(room.id);
+      if (sent && !invite) tellAnswer(sent.id);
     }
+  }
+
+  // My invite was answered: say so, rather than letting it silently vanish.
+  async function tellAnswer(id) {
+    const { data } = await sb.from('game_invites').select('status').eq('id', id).maybeSingle();
+    if (data?.status === 'declined') toast(`${partnerName} said not now`);
   }
 
   function rewireMembersSubscription() {
@@ -356,6 +367,7 @@
       const resp = await respondInvite(inv.id, true);
       if (!resp.ok) { toastError("couldn't accept — try again"); return; }
       const initialState = await buildInitialState(inv.game_type, inv.rounds, inv.config || {});
+      settingsOpen = false; screeningOpen = false;
       const res = await startGame(room.id, inv.game_type, inv.rounds, initialState);
       if (res.ok && res.game) {
         game = res.game;
@@ -396,13 +408,19 @@
     invite = await fetchActiveInvite(room.id);
   }
 
+  $: myself = room ? selfOf(room.members, userId) : null;
+  const myLink = () => inviteLink(location.origin + location.pathname, room.code, { name: myself?.display_name, avatar: myself?.avatar });
   function copyInviteLink() {
     menuOpen = false;
-    const link = `${location.origin}${location.pathname}#/r/${room.code}`;
-    navigator.clipboard?.writeText(link).then(
+    navigator.clipboard?.writeText(myLink()).then(
       () => toast('invite link copied', 'success'),
       () => toast(`your code is ${room.code}`)
     );
+  }
+  // "Come play": opening it lands them in the space with the invite on screen.
+  async function sendPlayLink() {
+    if (!navigator.share) { copyInviteLink(); return; }
+    try { await navigator.share({ title: 'between & together', text: 'come play with me:', url: myLink() }); } catch (e) { /* closed the sheet */ }
   }
 
   function switchSpace() {
@@ -468,9 +486,10 @@
 {:else if !room}
   <div class="join-card">
     {#if joinState === 'prompt' || joinState === 'joining'}
-      <p class="join-title">you've been invited to a space</p>
-      <p class="join-sub">it's a private space for two, where you can play together. joining takes one tap.</p>
-      <button class="join-btn" disabled={joinState === 'joining'} on:click={acceptJoin}>{joinState === 'joining' ? 'joining…' : 'join this space'}</button>
+      {#if inviter}<div class="join-peep"><Peep avatar={inviter.avatar} id={inviter.name} face="big" /></div>{/if}
+      <p class="join-title">{inviter ? `${inviter.name} wants to play with you` : "you've been invited to play"}</p>
+      <p class="join-sub">join once and you stay connected.</p>
+      <button class="join-btn" disabled={joinState === 'joining'} on:click={acceptJoin}>{joinState === 'joining' ? 'joining…' : inviter ? `join ${inviter.name}` : 'join'}</button>
       <button class="join-link" on:click={backToStart}>not now</button>
     {:else if joinState === 'full'}
       <p class="join-title">this space is already full</p>
@@ -566,21 +585,6 @@
     <Spin {game} {userId} partnerId={partner?.user_id} {partnerName} />
   {:else if game && game.game_type === 'fs'}
     <FingerSmash {game} {userId} partnerId={partner?.user_id} {partnerName} />
-  {:else if invite}
-    <div class="invite-card">
-      {#if iAmInviter}
-        <p class="invite-text">waiting on {partnerName} to answer your {GAME_LABEL[invite.game_type] || invite.game_type} invite…</p>
-        <div class="row bottom">
-          <button class="invite-btn decline" on:click={declineInvite}>cancel</button>
-        </div>
-      {:else}
-        <p class="invite-text">{partnerName} wants to play <strong>{GAME_LABEL[invite.game_type] || invite.game_type}</strong> · {invite.rounds} rounds{#if invite.config?.theme}{' · ' + invite.config.theme}{/if}{#if invite.config?.mode === 'dealer'}{' · pick for each other'}{/if}</p>
-        <div class="row bottom">
-          <button class="invite-btn decline" disabled={answeringInvite} on:click={declineInvite}>not now</button>
-          <button class="invite-btn accept" disabled={answeringInvite} on:click={acceptInvite}>{answeringInvite ? 'starting…' : "let's go"}</button>
-        </div>
-      {/if}
-    </div>
   {:else if recap}
     <Recap
       game={recap}
@@ -597,6 +601,7 @@
     <button class="back-btn" on:click={() => history.back()}>← back to lobby</button>
     <ScreeningRoom roomId={room.id} {userId} partnerId={partner?.user_id} />
   {:else}
+    {#key invite?.id}
     <Lobby
       {partnerStatus}
       partnerPresent={!!partner}
@@ -611,12 +616,25 @@
       onStartFS={proposeFS}
       onOpenScreeningRoom={openScreening}
     />
+    {/key}
+  {/if}
+
+  {#if invite && !game && partner}
+    {#key invite.id}
+      <GameInvite
+        {invite} mine={iAmInviter} partner={{ name: partnerName, avatar: partner.avatar, id: partner.user_id }}
+        partnerAway={partnerStatus === 'away'} busy={answeringInvite}
+        onAccept={acceptInvite} onDecline={declineInvite} onSendLink={sendPlayLink}
+      />
+    {/key}
   {/if}
 {/if}
 
 <style>
   .join-card { padding: 40px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  .join-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; line-height: 1.15; }
+  .join-peep { width: 190px; height: 190px; }
+  .join-peep :global(img) { width: 100%; height: 100%; display: block; }
+  .join-title { font: 400 30px/1.1 var(--font-display); margin: 0; overflow-wrap: anywhere; }
   .join-sub { color: var(--text-soft); font-size: 15px; line-height: 1.5; margin: 0; }
   .join-btn { border-radius: var(--radius); width: 100%; background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none; padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
   .join-btn:disabled { opacity: 0.6; }
@@ -675,20 +693,4 @@
     font-family: var(--font-mono); font-size: 14px; 
     cursor: pointer; align-self: flex-start;
   }
-  .invite-card {
-    padding: 32px 24px calc(32px + env(safe-area-inset-bottom, 0px));
-    display: flex; flex-direction: column; gap: 16px;
-    min-height: 45vh;
-  }
-  .invite-text { font-family: var(--font-body); font-size: 15px; }
-  .row { display: flex; gap: 10px; }
-  .row.bottom { margin-top: auto; }
-  .invite-btn {
-    border-radius: var(--radius);
-    font-family: var(--font-display); font-weight: 400; 
-    border: none; padding: 14px 26px; cursor: pointer;
-    box-shadow: 0 4px 0 0 #00000059;
-  }
-  .invite-btn.accept { background: var(--accent-summer-green); color: var(--on-accent-summer-green); flex: 1; }
-  .invite-btn.decline { background: var(--surface-2); color: var(--text); }
 </style>

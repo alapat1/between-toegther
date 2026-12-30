@@ -14,6 +14,7 @@
   import NotFound from './lib/NotFound.svelte';
   import Info from './lib/Info.svelte';
   import InstallHint from './lib/InstallHint.svelte';
+  import { parseHash } from './engine/link.js';
   import { loadRenderer } from './engine/avatar.js';
 
   // Reduced motion: settings toggle (defaults to the OS preference) collapses
@@ -28,6 +29,8 @@
   let user = null;
   let profile = null;
   let roomCode = null;
+  let inviter = null;     // who sent the link, if it says
+  let joinProblem = null; // joining from the link failed: 'room-full' | 'no-such-room' | 'unknown'
   let booting = true; // splash until the session check finishes
   let welcomed = false;
   try { welcomed = localStorage.getItem('bt-welcomed') === '1'; } catch (e) { /* private mode */ }
@@ -37,8 +40,9 @@
   }
 
   function readHash() {
-    const m = window.location.hash.match(/^#\/r\/([A-Z0-9]+)$/i);
-    roomCode = m ? m[1].toUpperCase() : null;
+    const m = parseHash(window.location.hash);
+    roomCode = m ? m.code : null;
+    inviter = m ? m.inviter : null;
     const h = window.location.hash;
     notFound = !m && h !== '' && h !== '#' && h !== '#/';
   }
@@ -59,7 +63,8 @@
     if (code) goToRoom(code);
   }
 
-  async function handleReady(u, p) {
+  async function handleReady(u, p, problem = null) {
+    joinProblem = problem;
     user = u;
     profile = p;
     await tryAutoRejoin(u.id);
@@ -112,7 +117,7 @@
     </div>
   {:else if notFound}
     <NotFound onHome={goHome} />
-  {:else if !user && !welcomed}
+  {:else if !user && !welcomed && !roomCode}
     <Welcome onDone={finishWelcome} />
   {:else}
   <header class:compact={!!roomCode && !!user}>
@@ -120,12 +125,12 @@
   </header>
 
   {#if !user || !profile}
-    <NameGate onReady={handleReady} />
+    <NameGate onReady={handleReady} code={roomCode} {inviter} />
   {:else if !roomCode}
     <Landing userId={user.id} onRoomReady={goToRoom} />
     <InstallHint />
   {:else}
-    <Room code={roomCode} userId={user.id} />
+    {#key roomCode}<Room code={roomCode} userId={user.id} {inviter} {joinProblem} />{/key}
   {/if}
   {#if !roomCode}
     <button class="help-link" on:click={() => (infoOpen = true)}>help &amp; privacy</button>

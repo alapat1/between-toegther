@@ -6,10 +6,10 @@
 import { sb } from './supabase.js';
 import { catchUpOnSubscribe } from './connection.js';
 
-// Invites go stale fast — a 3-day-old "want to play?" greeting someone at
-// login is worse than none. Expired pendings also block the partial unique
+// An invite sent while they're away should still be there when they open the
+// app later that day, but not days later. Expired pendings also block the partial unique
 // index (one pending per room), so they must be cleared, not just hidden.
-export const INVITE_TTL_MS = 15 * 60 * 1000;
+export const INVITE_TTL_MS = 12 * 60 * 60 * 1000;
 
 function isExpired(invite) {
   return Date.now() - new Date(invite.created_at).getTime() > INVITE_TTL_MS;
