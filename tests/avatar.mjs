@@ -54,7 +54,10 @@ await t('the picker only offers parts that exist', () => {
 });
 await t('hair colour changes the hair on every offered style with hair', () => {
   const base = { h: 0, f: 22, b: 0, a: 0, k: 0, c: 0, r: 0, g: 0 };
-  for (const h of CHOICES.h) assert.match(decodeURIComponent(r.renderParts({ ...base, h, r: 9 })), /fill="#c93305"/, HEADS[h]);
+  for (const h of CHOICES.h) {
+    const coloured = decodeURIComponent(r.renderParts({ ...base, h, r: 9 })).includes('fill="#c93305"');
+    assert.equal(coloured, !HEADS[h].startsWith('noHair'), HEADS[h]); // a bald head must not pick up a tinted outline
+  }
 });
 await t('a character keeps its look and only changes face', () => {
   for (const code of [encodeParts({ h: 6, f: 22, b: 1, a: 3, k: 5, c: 2, r: 9, g: 0 }), 'db:op:k3j9x2ab', '🦊|2', null]) {

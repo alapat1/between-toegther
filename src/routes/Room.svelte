@@ -435,7 +435,7 @@
   async function doLeaveRoom() {
     menuOpen = false;
     settingsOpen = false;
-    if (!(await confirm(`Leave this space? ${partner ? partnerName + ' keeps it, and' : 'you'} can rejoin with the code.`, 'Leave'))) return;
+    if (!(await confirm(`Leave this space? ${partner ? partnerName + ' keeps it. You' : 'You'} can rejoin with the code.`, 'Leave'))) return;
     const res = await leaveRoom(room.id, userId);
     if (!res.ok) { toastError("couldn't leave — try again"); return; }
     window.location.hash = '';
