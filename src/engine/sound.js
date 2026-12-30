@@ -37,7 +37,32 @@ function tone(freq, start, dur, type = 'sine', vol = 0.06, to = 0) {
   o.stop(t + dur + 0.02);
 }
 
+// Filtered noise: air, fire, cloth, clapping.
+let hiss = null;
+function noise(start, dur, vol, from, to = from, type = 'bandpass', q = 0.8) {
+  const c = audio();
+  if (!c) return;
+  if (!hiss) { hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(); const f = c.createBiquadFilter(); const g = c.createGain(); const t = c.currentTime + start;
+  s.buffer = hiss; s.loop = true; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.04, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+const clap = (n, spread, vol) => { for (let i = 0; i < n; i++) { const t = Math.random() ** 1.4 * spread; noise(t, 0.05, vol * (1 - t / spread / 1.4), 1100 + Math.random() * 1300, 900, 'bandpass', 1.4); } };
+
 const SOUNDS = {
+  wave: () => { noise(0, 0.8, 0.16, 300, 1900); [523, 659, 880].forEach((f, i) => tone(f, 0.3 + i * 0.07, 0.3, 'sine', 0.1)); },
+  whoosh: () => { noise(0, 0.85, 0.24, 180, 1100); tone(98, 0.3, 0.5, 'sawtooth', 0.07, 55); tone(147, 0.36, 0.4, 'square', 0.04); },
+  fire: () => { noise(0, 1.8, 0.2, 220, 900); for (let i = 0; i < 14; i++) noise(Math.random() * 1.6, 0.03, 0.14, 2600, 1500); },
+  curtain: () => noise(0, 1.1, 0.12, 900, 350),
+  bravo: () => { SOUNDS.match(); clap(60, 2.3, 0.2); },
+  honest: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.1, 0.6, 'sine', 0.1)),
+  boo: () => { [196, 185, 147].forEach((f, i) => tone(f, i * 0.05, 1.2, 'sawtooth', 0.045, f * 0.72)); },
+  splat: () => { noise(0, 0.16, 0.3, 700, 180, 'lowpass'); tone(150, 0, 0.12, 'sine', 0.2, 60); },
+  hmm: () => { tone(196, 0, 0.5, 'triangle', 0.14, 175); tone(175, 0.5, 0.7, 'triangle', 0.14, 247); },
+  crow: () => { SOUNDS.cluck(); [[620, 0.55, 0.12, 880], [880, 0.68, 0.12, 700], [760, 0.82, 0.5, 1180], [1180, 1.3, 0.35, 520]].forEach(([f, t, d, to]) => tone(f, t, d, 'sawtooth', 0.05, to)); },
+
   tap: () => tone(520, 0, 0.06, 'triangle', 0.04),
   blip: () => tone(760, 0, 0.04, 'square', 0.025),
   tick: () => tone(440, 0, 0.08, 'sine', 0.05),

@@ -20,10 +20,13 @@
   let rounds = roundPresets[1] ?? roundPresets[0];
   let heat = 1; // 0=casual .. 3=unfiltered
   const heatLabels = ['casual', 'playful', 'romantic', 'unfiltered'];
+  const heatNotes = ['Light and silly. Stays that way.', 'Starts easy, ends a bit wild.', 'Starts sweet, ends flirty.', 'Starts deep, ends spicy. Adults only.'];
   let mode = 'self'; // 'self' | 'dealer'
+  const PLACES = [['together', 'Same room'], ['call', 'On a call'], ['text', 'Just texting']];
+  let place = 'together'; // decides which cards make sense, and whether answers are typed
 
   function sendInvite() {
-    if (partnerPresent) onStart(rounds, heatLabels[heat], mode);
+    if (partnerPresent) onStart(rounds, heatLabels[heat], mode, place);
   }
 </script>
 
@@ -43,9 +46,14 @@
       <input id="heat" type="range" min="0" max="3" step="1" bind:value={heat} />
       <span class="dial-readout">{heatLabels[heat]}</span>
     </div>
+    <p class="note" aria-live="polite">{heatNotes[heat]}</p>
   {/if}
 
   {#if showModeToggle}
+    <div class="places" role="group" aria-label="where are you both">
+      <span>Where are you both?</span>
+      {#each PLACES as [id, label]}<button type="button" class:on={place === id} aria-pressed={place === id} on:click={() => (place = id)}>{label}</button>{/each}
+    </div>
     <div class="mode-row" role="group" aria-label="who picks truth or dare">
       <button type="button" class="mode-opt" class:active={mode === 'self'} aria-pressed={mode === 'self'} on:click={() => (mode = 'self')}>
         <strong>Pick your own</strong><span>You choose truth or dare for yourself</span>
@@ -62,6 +70,11 @@
 </div>
 
 <style>
+  .note { margin: -8px 0 0; font-size: 16px; color: var(--text-soft); }
+  .places { display: flex; flex-wrap: wrap; gap: 8px; }
+  .places span { width: 100%; font-size: 16px; font-weight: 700; }
+  .places button { flex: 1; min-height: 48px; padding: 0 8px; border: 0; border-radius: 99px; background: var(--surface); color: var(--text); font: 700 16px var(--font-body); white-space: nowrap; cursor: pointer; }
+  .places button.on { background: var(--cab-accent); color: var(--cab-on-accent); }
   .mode-row { display: flex; flex-direction: column; gap: 8px; }
   .mode-opt {
     display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer;
@@ -69,7 +82,7 @@
     font-family: var(--font-body);
   }
   .mode-opt strong { font-family: var(--font-display); font-size: 20px; }
-  .mode-opt span { font-size: 14px; color: var(--text-soft); }
+  .mode-opt span { font-size: 16px; color: var(--text-soft); }
   .mode-opt.active { border-color: var(--cab-accent); }
   .back { align-self: flex-start; background: none; border: 0; color: var(--text-soft); font: 700 16px var(--font-body); padding: 0; min-height: 44px; cursor: pointer; }
   .cabinet {

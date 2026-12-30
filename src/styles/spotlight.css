@@ -29,21 +29,21 @@
 @keyframes tod-fidget { 0%, 40%, 100% { translate: 0 0; } 20% { translate: 0 -2.5cqh; } }
 
 /* the card, turned over and filling the room */
-.stage.tod .sheet { position: absolute; inset: 0; z-index: 1; clip-path: circle(0 at 50% 34%); }
+.stage.tod .sheet { position: absolute; inset: 0; z-index: 1; visibility: hidden; }
 .stage.tod.truth .sheet { background: var(--truth); }
 .stage.tod.dare .sheet { background: var(--dare); }
-.stage.tod.card .sheet, .stage.tod.judge .sheet { clip-path: circle(150% at 50% 34%); transition: clip-path .55s var(--slide); }
-.stage.tod.card .beam, .stage.tod.judge .beam, .stage.tod.card .pool, .stage.tod.judge .pool { opacity: 0; }
-.stage.tod.card, .stage.tod.judge { color: var(--ink); }
+.stage.tod.colour .sheet { visibility: visible; }
+.stage.tod.colour .beam, .stage.tod.colour .pool, .stage.tod.hotter .beam, .stage.tod.hotter .pool { opacity: 0; }
+.stage.tod.colour { color: var(--ink); }
 .stage.tod .ask { position: absolute; z-index: 3; inset-inline: 6cqw; top: max(70px, 9.5cqh); }
 .stage.tod .ask p { margin: 0 0 12px; font: 700 min(4.7cqw, 18px)/1.25 var(--font-body); }
 .stage.tod .ask h2 { margin: 0; font: 400 calc(min(11.4cqw, 6.2cqh) * var(--fit, 1))/1.04 var(--font-display); text-wrap: balance; overflow-wrap: break-word; animation: tod-in .45s var(--pop) .25s backwards; }
 @keyframes tod-in { from { scale: .7; opacity: 0; } }
-.stage.tod.card .star { left: 69%; bottom: var(--bar); width: min(56cqw, 30cqh); }
-.stage.tod.card .star img { scale: -1 1; }
-.stage.tod.card .asker { translate: 0 0; opacity: 1; }
+.stage.tod.card .star, .stage.tod.deal.colour .star { left: 69%; bottom: var(--bar); width: min(56cqw, 30cqh); }
+.stage.tod.card .star img, .stage.tod.deal.colour .star img { scale: -1 1; }
+.stage.tod.card .asker, .stage.tod.deal.colour .asker { translate: 0 0; opacity: 1; }
 .stage.tod.judge .star { bottom: calc(24cqh + 24px + env(safe-area-inset-bottom, 0px)); width: min(66cqw, 36cqh); }
-.stage.tod.judge.waiting .star { bottom: var(--bar); }
+.stage.tod.judge.mine .star { bottom: var(--bar); }
 .stage.tod.judge .star:not(.duck) img { animation: tod-sweat .5s ease-in-out infinite; }
 @keyframes tod-sweat { 50% { translate: 1.5% 0; } }
 
@@ -51,7 +51,8 @@
 .stage.tod .bar { position: absolute; z-index: 6; inset-inline: 0; bottom: 0; height: var(--bar); background: var(--ink); color: #fff; display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); animation: tod-up .4s var(--pop) .5s backwards; }
 @keyframes tod-up { from { translate: 0 100%; } }
 .stage.tod .bar > * { flex: 1; display: grid; place-items: center; text-align: center; font: 400 min(7.2cqw, 28px)/1 var(--font-display); padding: 0 12px; }
-.stage.tod .bar .meh { flex: .72; font: 700 min(4.4cqw, 17px)/1.2 var(--font-body); color: #ffffffc9; border-right: 2px solid #ffffff2e; }
+.stage.tod .bar .meh:not(:only-child) { flex: .72; border-right: 2px solid #ffffff2e; }
+.stage.tod .bar .meh { font: 700 min(4.4cqw, 17px)/1.2 var(--font-body); color: #ffffffd9; }
 .stage.tod .bar .wait { color: #b9b3a8; font-size: min(6cqw, 23px); }
 .stage.tod .bar button:active:enabled { color: var(--sun); }
 .stage.tod .bar button:focus-visible { outline-color: #fff; }
@@ -61,24 +62,47 @@
 .stage.tod .verdict svg { height: 10.5cqh; width: 10.5cqh; }
 
 /* curtain call */
+.tod-wrap { transition: background .4s; }
 .stage.tod .word { inset-inline: 2cqw; top: 9.5cqh; color: var(--cream); z-index: 8; font-size: min(22cqw, 13cqh); }
-.stage.tod.outcome .word { scale: 1; opacity: 1; transition: scale .5s var(--pop) .1s, opacity .1s .1s; }
+.stage.tod .word.long { font-size: min(17cqw, 11cqh); }
+.stage.tod.hotter .word { top: 24cqh; }
+.stage.tod.hotter .word, .stage.tod.outcome .word { scale: 1; opacity: 1; transition: scale .5s var(--pop) .1s, opacity .1s .1s; }
 .stage.tod.outcome .star { bottom: 35cqh; width: min(74cqw, 37cqh); }
 .stage.tod.outcome.yes .star img { animation: st-laugh .34s ease-in-out infinite; }
-.stage.tod .prop { position: absolute; z-index: 7; left: 50%; bottom: 0; width: min(15cqw, 8.5cqh); pointer-events: none; animation: tod-throw .75s cubic-bezier(.2, .7, .5, 1) forwards; opacity: 0; }
-.stage.tod .prop svg { display: block; width: 100%; height: auto; }
-@keyframes tod-throw { 0% { translate: var(--from) 20cqh; rotate: 0deg; opacity: 1; } 70% { translate: var(--dx) var(--peak); } 100% { translate: var(--dx) var(--dy); rotate: var(--r); opacity: 1; } }
-.stage.tod .prop.float { animation: tod-float 2.1s ease-in-out forwards; }
-@keyframes tod-float { 0% { translate: 0 -48cqh; opacity: 1; } 35% { translate: var(--from) -56cqh; rotate: var(--r); } 100% { translate: var(--dx) var(--dy); rotate: 0deg; opacity: 1; } }
-
 /* on the dark, the controls turn cream */
-.stage.tod.turn .hud, .stage.tod.outcome .hud, .stage.tod.over .hud { color: var(--cream); }
+.stage.tod:not(.colour) .hud { color: var(--cream); }
 .stage.tod .pips .did { background: #ff8cc6; box-shadow: inset 0 0 0 2px var(--ink); }
 .stage.tod .pips .no { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
-.stage.tod.turn .pips span:empty, .stage.tod.outcome .pips span:empty { background-color: #ffffff38; }
-.stage.tod.turn .pips .now, .stage.tod.outcome .pips .now { background: var(--cream) !important; }
-.stage.tod.turn .pips .did, .stage.tod.outcome .pips .did { background: #ff8cc6 !important; }
-.stage.tod.turn .pips .no, .stage.tod.outcome .pips .no { background: #fff !important; }
+.stage.tod:not(.colour) .pips span { background: #ffffff38; }
+.stage.tod:not(.colour) .pips .now { background: var(--cream); }
+.stage.tod .pips .did, .stage.tod:not(.colour) .pips .did { background: #ff8cc6; }
+.stage.tod .pips .no, .stage.tod:not(.colour) .pips .no { background: #fff; }
+
+/* the light of an honest answer, behind the character */
+.stage.tod > .rays { position: absolute; left: 50%; top: 47cqh; width: 230cqh; height: 230cqh; margin: -115cqh; background: repeating-conic-gradient(#ffc21f 0 12deg, #ffc21f00 12deg 24deg); opacity: 0; scale: .2; }
+.stage.tod.rays > .rays { opacity: .38; scale: 1; transition: opacity .4s, scale .7s var(--pop); animation: st-turn 40s linear infinite; }
+
+/* dealing, writing, answering */
+.stage.tod.colour .star, .stage.tod.colour .asker { clip-path: none; margin-bottom: -4px; }
+.stage.tod.deal.colour.writing .star, .stage.tod.deal.colour.writing .asker { bottom: 0; }
+.stage.tod.truth .verdict button { font-size: min(5.8cqw, 24px); padding: 0 8px; }
+.stage.tod .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.stage.tod .pill { min-height: 46px; padding: 0 18px; border-radius: 99px; background: #ffffff7a; color: var(--ink); font: 700 17px var(--font-body); }
+.stage.tod .pill.dark { background: var(--ink); color: #fff; }
+.stage.tod .pill:disabled { opacity: .5; }
+.stage.tod textarea { display: block; width: 100%; resize: none; border: 0; border-radius: 18px; padding: 14px 16px; background: #fff; color: var(--ink); font: 600 18px/1.35 var(--font-body); user-select: text; -webkit-user-select: text; }
+.stage.tod .ask h2 + textarea { margin-top: 14px; }
+.stage.tod textarea::placeholder { color: #6b6675; }
+.stage.tod textarea:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+.stage.tod.card.typed.mine .star { width: min(40cqw, 20cqh); left: 74%; }
+.stage.tod.card.typed.mine .asker { width: min(28cqw, 14cqh); }
+.stage.tod .card.sealed { rotate: 0deg; display: grid; place-items: center; animation: tod-deal .45s var(--pop) backwards, tod-nervous 1.6s ease-in-out .5s infinite; }
+.stage.tod .card.sealed b { font-size: min(26cqw, 15cqh); }
+@keyframes tod-nervous { 0%, 60%, 100% { rotate: 0deg; } 66%, 78% { rotate: -4deg; } 72%, 84% { rotate: 4deg; } }
+.stage.tod .nudge { position: absolute; z-index: 7; inset-inline: 0; margin: auto; width: fit-content; bottom: calc(1.2cqh + env(safe-area-inset-bottom, 0px)); min-height: 46px; padding: 0 20px; border-radius: 99px; background: var(--cream); color: var(--ink); font: 700 16px var(--font-body); }
+.stage.tod .said span { display: inline-block; animation: tod-in .3s var(--pop) backwards; }
+.stage.tod .ask .said { animation: none; }
+.stage.tod .ask .after { margin: 14px 0 0; }
 
 /* result */
 .stage.tod.over .duo { position: absolute; z-index: 2; inset-inline: 0; bottom: calc(var(--bar) + 25cqh); display: flex; justify-content: center; }

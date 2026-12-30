@@ -67,7 +67,7 @@
       </button>
       <button class="row" style="--c: var(--accent-orange-pop)" on:click={() => (picked = 'tod')}>
         <span class="ico"><Icon name="tod" size={36} /></span>
-        <span class="txt"><span class="t">Truth or dare</span><span class="d">Four heat levels</span></span>
+        <span class="txt"><span class="t">Truth or dare</span><span class="d">Throw a card, face the crowd</span></span>
         <Icon name="chevron" size={24} />
       </button>
       <button class="row" style="--c: var(--accent-freesia)" on:click={() => (picked = 'spin')}>
@@ -89,7 +89,7 @@
   {:else if picked === 'wyr'}
     <ArcadeCabinet onBack={() => (picked = null)} title="Would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
   {:else if picked === 'tod'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="Truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode) => onStartTOD(rounds, heat, mode)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="Truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode, place) => onStartTOD(rounds, heat, mode, place)} />
   {:else if picked === 'spin'}
     <ArcadeCabinet onBack={() => (picked = null)} title="Spin the wheel" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
   {:else if picked === 'fs'}

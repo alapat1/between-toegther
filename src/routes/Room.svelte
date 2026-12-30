@@ -325,7 +325,7 @@
       const prompts = await fetchWyrPrompts(rounds);
       return { prompts, pips: [], totalRounds: rounds };
     }
-    if (gameType === 'tod') return todEngine.initialState(config.theme, rounds, config.firstTurnUserId, config.chooserUserId, config.mode || 'self');
+    if (gameType === 'tod') return todEngine.initialState(config.theme, rounds, config.firstTurnUserId, config.chooserUserId, config.mode || 'self', config.place || 'together');
     if (gameType === 'spin') return spinEngine.initialState(rounds, config.firstSpinnerId);
     return fsEngine.initialState(rounds);
   }
@@ -347,8 +347,8 @@
   function proposeWYR(rounds) {
     proposeGame('wyr', rounds, {});
   }
-  function proposeTOD(rounds, theme, mode = 'self') {
-    proposeGame('tod', rounds, { theme, mode, firstTurnUserId: userId, chooserUserId: partner?.user_id });
+  function proposeTOD(rounds, theme, mode = 'self', place = 'together') {
+    proposeGame('tod', rounds, { theme, mode, place, firstTurnUserId: userId, chooserUserId: partner?.user_id });
   }
   function proposeSpin(rounds) {
     proposeGame('spin', rounds, { firstSpinnerId: userId });
@@ -402,7 +402,7 @@
   async function endCurrentGame() {
     menuOpen = false;
     if (!game) return;
-    if (!(await confirm('end this game for both of you?', 'end game'))) return;
+    if (!(await confirm('End this game for both of you?', 'End game'))) return;
     const res = await guardedGameWrite(game.id, () => ({ ended_at: new Date().toISOString() }));
     if (!res.ok) { toastError("couldn't end the game — try again"); return; }
     game = null;
@@ -435,7 +435,7 @@
   async function doLeaveRoom() {
     menuOpen = false;
     settingsOpen = false;
-    if (!(await confirm(`leave this space? ${partner ? partnerName + ' keeps it, and' : 'you'} can rejoin with the code.`, 'leave'))) return;
+    if (!(await confirm(`Leave this space? ${partner ? partnerName + ' keeps it, and' : 'you'} can rejoin with the code.`, 'Leave'))) return;
     const res = await leaveRoom(room.id, userId);
     if (!res.ok) { toastError("couldn't leave — try again"); return; }
     window.location.hash = '';

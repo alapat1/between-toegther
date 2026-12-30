@@ -18,7 +18,7 @@
 
   const COLORS = { wyr: '#ff8cc6', tod: '#ff8a4c', spin: '#ffc21f', fs: '#6ee7b7' };
   $: title = gameTitle(invite.game_type).replace(/^./, (c) => c.toUpperCase());
-  $: detail = [`${invite.rounds} rounds`, invite.config?.theme, invite.config?.mode === 'dealer' ? 'pick for each other' : ''].filter(Boolean).join(', ');
+  $: detail = [`${invite.rounds} rounds`, invite.config?.theme, { together: 'in the same room', call: 'on a call', text: 'by text' }[invite.config?.place], invite.config?.mode === 'dealer' ? 'pick for each other' : ''].filter(Boolean).join(', ');
   onMount(() => {
     if (mine) return;
     sfx('go'); buzz([60, 40, 60]);

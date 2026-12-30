@@ -11,6 +11,8 @@
     ['What if one of us loses signal?', 'Your game is saved. When the connection comes back, it picks up where you left off. If the other person drops off, you’ll see a note while you wait.'],
     ['I got a new phone — how do I get back in?', 'Your seat in a space is tied to the device you joined from. On your old phone, open the menu and choose “leave this space”, then join again from the new phone with the same code. If you no longer have the old phone, the space may show as full.'],
     ['Can I change my name or look?', 'Yes — open the menu, then settings. The other person sees the update right away.'],
+    ['Do truth or dare cards repeat?', 'Not until you have seen every card that fits your game. We remember the cards from your past games in this app.'],
+    ['Are my answers saved?', 'Typed answers and cards you write yourself are deleted as soon as the round ends.'],
     ['How do I make text bigger or turn off sound?', 'Settings has text size, sound, haptics and reduced motion.']
   ];
 </script>

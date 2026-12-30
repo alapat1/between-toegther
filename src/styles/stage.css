@@ -1,11 +1,11 @@
 /* The full-screen game stage: two colour fields, two characters, one thing to
    do at a time. Shared by the game screen and its result screen. */
-.stage-wrap { position: fixed; inset: 0; z-index: 30; background: #101a66; display: grid; place-items: center; overflow: hidden; }
+.stage-wrap { position: fixed; inset: 0; z-index: 30; background: #101a66; display: grid; place-items: center; overflow: hidden; overflow: clip; }
 .stage {
   --sun: #ffc21f; --sea: #2b46f0; --pink: #ff8cc6; --ink: #15110d;
   --pop: cubic-bezier(.2, 1.5, .4, 1); --slide: cubic-bezier(.7, 0, .15, 1);
   --split: 50; --bar: calc(82px + env(safe-area-inset-bottom, 0px));
-  position: relative; width: min(100vw, 56dvh); height: 100%; overflow: hidden; isolation: isolate;
+  position: relative; width: min(100vw, 56dvh); height: 100%; overflow: hidden; overflow: clip; isolation: isolate;
   background: var(--sun); color: var(--ink); container-type: size;
   font: 600 16px/1.4 var(--font-body); user-select: none; -webkit-user-select: none;
 }

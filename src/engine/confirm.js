@@ -6,7 +6,7 @@ import { writable } from 'svelte/store';
 
 export const confirmRequest = writable(null);
 
-export function confirm(message, actionLabel = 'yes', cancelLabel = 'not now') {
+export function confirm(message, actionLabel = 'Yes', cancelLabel = 'Not now') {
   return new Promise((resolve) => {
     confirmRequest.set({
       message,

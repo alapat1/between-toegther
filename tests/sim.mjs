@@ -30,6 +30,8 @@ function builder(table) {
       q.filters.push((r) => !ids.includes(r[c]));
       return b;
     },
+    in(c, list) { q.filters.push((r) => list.includes(r[c])); return b; },
+    range(from, to) { q.range = [from, to]; return b; },
     order() { return b; },
     limit() { return b; },
     single() { q.single = true; return b; },
@@ -62,6 +64,7 @@ async function run(q) {
     data = hit.map(clone);
   } else {
     data = match().map(clone);
+    if (q.range) data = data.slice(q.range[0], q.range[1] + 1);
   }
 
   if (error) return { data: null, error };
@@ -89,6 +92,10 @@ sb.removeChannel = () => {};
 
 for (let i = 1; i <= 40; i++) {
   db.prompts.push({ id: i, game: 'tod', theme: 'casual', tier: 'easy', type: i % 2 ? 'truth' : 'dare', option_a: `prompt ${i}` });
+}
+
+for (const [t, tier] of ['easy', 'fun', 'wild', 'spicy'].entries()) for (let i = 1; i <= 24; i++) {
+  for (const theme of ['playful', 'romantic']) db.prompts.push({ id: 1000 + t * 100 + i + (theme === 'romantic' ? 5000 : 0), game: 'tod', theme, tier, type: i % 2 ? 'truth' : 'dare', option_a: `${theme} ${tier} card number ${i}` });
 }
 
 // ---------- engines under test ----------
@@ -168,45 +175,99 @@ await test('Would You Rather: both pick (A=0 must work), both confirm -> advance
   assert.deepEqual(game(id).state.pips, ['clash', 'clash'], 'exactly one pip per round');
 });
 
+const tst = (id) => game(id).state;
+// one full round, every tap doubled, as real thumbs do
+async function todRound(id, choice, how = 'did') {
+  const { currentTurn: me, chooser: them } = tst(id);
+  const twice = (fn) => Promise.all([fn(), fn()]);
+  await twice(() => tod.pickChoice(snap(id), choice, tod.pickerOf(tst(id))));
+  assert.equal(tst(id).phase, 'dealing');
+  await twice(() => tod.send(snap(id), them));
+  if (how === 'refuse') return twice(() => tod.skip(snap(id), me));
+  await twice(() => tod.done(snap(id), me));
+  assert.equal(tst(id).phase, 'judging');
+  await twice(() => tod.judge(snap(id), how === 'did', them));
+}
+const startTod = async (room, rounds, mode = 'self', theme = 'casual') => (await startGame(room, 'tod', rounds, tod.initialState(theme, rounds, A, B, mode, 'call'))).game.id;
+
 for (const mode of ['self', 'dealer']) {
-  await test(`Truth or Dare (${mode} mode): right player picks, turns rotate, dare needs judge, ends`, async (room) => {
-    const { game: g0 } = await startGame(room, 'tod', 4, tod.initialState('casual', 4, A, B, mode));
-    const id = g0.id;
-    const performers = [];
-    for (let round = 0; round < 4; round++) {
-      const s0 = game(id).state;
-      performers.push(s0.currentTurn);
-      const picker = tod.pickerOf(s0);
-      const notPicker = picker === A ? B : A;
-      assert.equal(picker, mode === 'self' ? s0.currentTurn : s0.chooser, 'picker follows the mode');
-      const choice = round % 2 ? 'dare' : 'truth';
-      // the wrong player cannot pick
-      await tod.pickChoice(snap(id), choice, notPicker);
-      assert.equal(game(id).state.phase, 'chooser_picks', 'wrong player pick is ignored');
-      await Promise.all([tod.pickChoice(snap(id), choice, picker), tod.pickChoice(snap(id), choice, picker)]);
-      assert.equal(game(id).state.phase, 'prompt_active');
-      assert.equal(game(id).state.usedPrompts.length, round + 1, 'double pick must not burn two prompts');
-      await Promise.all([tod.done(snap(id), s0.currentTurn), tod.done(snap(id), s0.currentTurn)]);
-      if (choice === 'dare') {
-        assert.equal(game(id).state.phase, 'judging');
-        await Promise.all([tod.judgeConfirm(snap(id), true), tod.judgeConfirm(snap(id), true)]);
-      }
-    }
-    assert.deepEqual(performers, [A, B, A, B], 'turn alternates every round');
-    assert.deepEqual(game(id).state.log.map((e) => [e.u, e.c, e.r]), [[A, 'truth', 'did'], [B, 'dare', 'did'], [A, 'truth', 'did'], [B, 'dare', 'did']], 'one log entry per round');
-    assert.deepEqual(tod.tally(game(id).state, B), { truths: 0, dares: 2, dodged: 0 });
-    assert.equal(game(id).state.phase, 'end');
-    assert.ok(game(id).ended_at);
+  await test(`Truth or Dare (${mode} mode): right player acts at each step, turns rotate, ends`, async (room) => {
+    const id = await startTod(room, 4, mode);
+    const wrong = tod.pickerOf(tst(id)) === A ? B : A;
+    await tod.pickChoice(snap(id), 'truth', wrong);
+    assert.equal(tst(id).phase, 'chooser_picks', 'wrong player cannot pick');
+    await tod.pickChoice(snap(id), 'truth', tod.pickerOf(tst(id)));
+    await tod.swap(snap(id), A); await tod.send(snap(id), A, 'my own easy question');
+    assert.equal(tst(id).phase, 'dealing', 'the performer cannot swap or write their own card');
+    assert.equal(tst(id).at, 0);
+    await tod.send(snap(id), B, '  what did you   really think? ');
+    assert.equal(tst(id).prompt, 'what did you really think?');
+    await tod.done(snap(id), B); assert.equal(tst(id).phase, 'prompt_active', 'only the performer can finish');
+    await tod.done(snap(id), A, 'honestly, great');
+    assert.equal(tst(id).answer, 'honestly, great');
+    await tod.judge(snap(id), true, A); assert.equal(tst(id).phase, 'judging', 'you cannot judge yourself');
+    await tod.judge(snap(id), true, B);
+    assert.ok(!('answer' in tst(id)) && !('prompt' in tst(id)), 'answers and hand-written cards are wiped');
+    for (const c of ['dare', 'truth', 'dare']) await todRound(id, c);
+    assert.deepEqual(tst(id).log.map((e) => [e.u, e.c, e.r]), [[A, 'truth', 'did'], [B, 'dare', 'did'], [A, 'truth', 'did'], [B, 'dare', 'did']]);
+    assert.equal(tst(id).phase, 'end'); assert.ok(game(id).ended_at);
+    assert.deepEqual(tod.tally(tst(id), B), { truths: 0, dares: 2, dodged: 0 });
   });
 }
 
-await test('Truth or Dare: chickening out and a "nope" are logged as dodges', async (room) => {
-  const { game: g0 } = await startGame(room, 'tod', 2, tod.initialState('casual', 2, A, B, 'self'));
-  const id = g0.id;
-  await tod.pickChoice(snap(id), 'truth', A); await Promise.all([tod.skip(snap(id), A), tod.skip(snap(id), A)]);
-  await tod.pickChoice(snap(id), 'dare', B); await tod.done(snap(id), B); await tod.judgeConfirm(snap(id), false);
-  assert.deepEqual(game(id).state.log.map((e) => e.r), ['skip', 'nope']);
-  assert.equal(tod.tally(game(id).state, A).dodged, 1); assert.equal(tod.tally(game(id).state, B).dodged, 1);
+await test('Truth or Dare: one free pass, then a forfeit, then chicken', async (room) => {
+  const id = await startTod(room, 6);
+  await todRound(id, 'dare', 'refuse');
+  assert.equal(tst(id).log[0].r, 'pass'); assert.equal(tod.tally(tst(id), A).dodged, 0);
+  await todRound(id, 'dare');
+  await todRound(id, 'dare', 'refuse');
+  assert.equal(tst(id).phase, 'dealing'); assert.equal(tst(id).forfeit, true);
+  await tod.send(snap(id), B, 'sing the chorus'); await tod.skip(snap(id), A);
+  assert.equal(tst(id).log[2].r, 'skip'); assert.equal(tod.tally(tst(id), A).dodged, 1);
+  assert.equal(tod.hasPass(tst(id), B), true, 'each player has their own pass');
+});
+
+await test('Truth or Dare: "too far" is free, cools the game, and stops hand-written cards', async (room) => {
+  const id = await startTod(room, 2, 'self', 'playful');
+  await tod.pickChoice(snap(id), 'dare', A); await tod.send(snap(id), B, 'something nasty');
+  await Promise.all([tod.tooFar(snap(id), A), tod.tooFar(snap(id), A)]);
+  assert.equal(tst(id).phase, 'dealing'); assert.equal(tst(id).cool, 1);
+  await tod.send(snap(id), B, 'something nasty again'); assert.equal(tst(id).phase, 'dealing');
+  await tod.send(snap(id), B); assert.equal(tst(id).own, false);
+  assert.equal(tod.hasPass(tst(id), A), true); assert.deepEqual(tst(id).skips, {});
+});
+
+await test('Truth or Dare: after two truths the next has to be a dare', async (room) => {
+  const id = await startTod(room, 6);
+  for (const c of ['truth', 'truth', 'truth', 'truth']) await todRound(id, c);
+  assert.equal(tod.mustDare(tst(id)), true);
+  await tod.pickChoice(snap(id), 'truth', A); assert.equal(tst(id).phase, 'chooser_picks');
+  await todRound(id, 'dare'); assert.equal(tst(id).log[4].c, 'dare');
+});
+
+await test('Truth or Dare: swaps are limited and a double tap swaps once', async (room) => {
+  const id = await startTod(room, 2);
+  await tod.pickChoice(snap(id), 'dare', A);
+  const stale = snap(id); await Promise.all([tod.swap(stale, B), tod.swap(stale, B)]);
+  assert.equal(tst(id).at, 1);
+  for (let i = 0; i < 4; i++) await tod.swap(snap(id), B);
+  assert.equal(tst(id).swaps, tod.MAX_SWAPS); assert.equal(tst(id).usedPrompts.length, 3);
+});
+
+await test('Truth or Dare: no card comes back, across games and spaces, until the set runs out', async (room) => {
+  const seen = [];
+  const before = db.game_sessions.length;
+  for (let g = 0; g < 3; g++) {
+    const id = await startTod(`${room}-${g}`, 6, 'self', 'romantic');
+    for (const c of ['dare', 'dare', 'dare', 'dare', 'dare', 'dare']) {
+      const r = tst(id).round; await tod.pickChoice(snap(id), c, tst(id).currentTurn);
+      await tod.swap(snap(id), tst(id).chooser); await tod.send(snap(id), tst(id).chooser);
+      await tod.done(snap(id), tst(id).currentTurn); await tod.judge(snap(id), true, tst(id).chooser);
+      if (r === 5) seen.push(...tst(id).usedPrompts);
+    }
+  }
+  assert.equal(seen.length, 36); assert.equal(new Set(seen).size, 36, 'a card repeated');
+  db.game_sessions.length = before;
 });
 
 await test('Spin: spinner rotates, only judge awards a point, double taps safe, ends', async (room) => {

@@ -8,9 +8,11 @@
   const RULES = {
     wyr: { title: 'Would you rather', steps: ['You each secretly pick one of two options.', 'Once you’ve both picked, the answers flip over — did you match or clash?', 'Tap next round when you’re ready. There’s no clock.'] },
     tod: { title: 'Truth or dare', steps: [
-      'Take turns. On your turn, someone picks truth or dare.',
-      'Do it (or answer it), then tap done. You can skip one you’d rather not do.',
-      'For dares, the other person decides if it counts.'] },
+      'Take turns in the spotlight. Throw truth or dare; after two truths in a row it has to be a dare.',
+      'The other person sees the card first. They can send it, swap it or write their own.',
+      'You each get one free pass. After that, refusing means they set you a forfeit.',
+      '“Too far” is always free. You get a gentler card, no questions asked.',
+      'The other person decides if they believe you, or if the dare counts. The cards get bolder as you go.'] },
     spin: { title: 'Spin the wheel', steps: ['The spinner spins for a truth or dare prompt.', 'Do it, then tap “i did it”. You can skip a prompt you don’t want.', 'The other person decides if it counts — a point if it does. Then you swap.'] },
     fs: { title: 'Finger smash', steps: ['Tap ready together. A short countdown starts the round.', 'Tap the big button as fast as you can for 30 seconds.', 'Most taps wins the round. Play a few rounds for the match.'] }
   };

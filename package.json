@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/sim.mjs && node tests/avatar.mjs"
+    "test": "node tests/sim.mjs && node tests/avatar.mjs && node tests/deck.mjs"
   },
   "dependencies": {
     "@dicebear/core": "^9.4.3",
