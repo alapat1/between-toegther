@@ -17,7 +17,7 @@
   export let onSendLink;
 
   const COLORS = { wyr: '#ff8cc6', tod: '#ff8a4c', spin: '#ffc21f', fs: '#6ee7b7' };
-  $: title = gameTitle(invite.game_type);
+  $: title = gameTitle(invite.game_type).replace(/^./, (c) => c.toUpperCase());
   $: detail = [`${invite.rounds} rounds`, invite.config?.theme, invite.config?.mode === 'dealer' ? 'pick for each other' : ''].filter(Boolean).join(', ');
   onMount(() => {
     if (mine) return;
@@ -32,19 +32,19 @@
 <section class="sheet" class:mine style="--c: {COLORS[invite.game_type]}" role={mine ? 'status' : 'dialog'} aria-label="game invite">
   <div class="peep"><Peep avatar={partner.avatar} id={partner.id} face={mine ? 'think' : 'big'} /></div>
   {#if mine}
-    <p class="ask">{partnerAway ? `${partner.name} isn't here right now` : `asking ${partner.name}…`}</p>
-    <p class="detail">{partnerAway ? `your ${title} invite will be waiting when they open the app.` : `${title}, ${detail}`}</p>
+    <p class="ask">{partnerAway ? `${partner.name} isn't here right now` : `Asking ${partner.name}…`}</p>
+    <p class="detail">{partnerAway ? `Your ${gameTitle(invite.game_type)} invite will be waiting when they open the app.` : `${title}, ${detail}`}</p>
     <div class="row">
-      <button class="quiet" disabled={busy} on:click={onDecline}>cancel</button>
-      {#if partnerAway}<button class="main" on:click={onSendLink}>send them a link</button>{/if}
+      <button class="quiet" disabled={busy} on:click={onDecline}>Cancel</button>
+      {#if partnerAway}<button class="main" on:click={onSendLink}>Send them a link</button>{/if}
     </div>
   {:else}
     <p class="ask">{partner.name} wants to play</p>
     <h2>{title}</h2>
     <p class="detail">{detail}</p>
     <div class="row">
-      <button class="quiet" disabled={busy} on:click={onDecline}>not now</button>
-      <button class="main" disabled={busy} on:click={onAccept}>{busy ? 'starting…' : 'play'}</button>
+      <button class="quiet" disabled={busy} on:click={onDecline}>Not now</button>
+      <button class="main" disabled={busy} on:click={onAccept}>{busy ? 'Starting…' : 'Play'}</button>
     </div>
   {/if}
 </section>

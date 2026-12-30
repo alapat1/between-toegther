@@ -10,7 +10,7 @@
   export let game;
   export let userId;
   export let partnerId;
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
 
   const REACTIONS = [
     { key: 'dying', label: 'dying' },

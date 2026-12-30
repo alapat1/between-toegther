@@ -59,108 +59,108 @@
 
 <div class="settings">
   <div class="head">
-    <p class="title">settings</p>
-    <button class="close" on:click={onClose}>done</button>
+    <p class="title">Settings</p>
+    <button class="close" on:click={onClose}>Done</button>
   </div>
 
   <div class="section">
-    <p class="label">your name</p>
+    <p class="label">Your name</p>
     <div class="name-row">
       <input class="input" bind:value={nameDraft} on:keydown={(e) => e.key === 'Enter' && saveName()} maxlength="24" />
-      <button class="mini" on:click={saveName} disabled={savingName}>save</button>
+      <button class="mini" on:click={saveName} disabled={savingName}>Save</button>
     </div>
   </div>
 
   <div class="section">
-    <p class="label">your look</p>
+    <p class="label">Your look</p>
     <AvatarPicker value={avatar} id={userId} onChange={saveAvatar} />
   </div>
 
   <div class="section">
-    <p class="label">this phone</p>
+    <p class="label">This phone</p>
     <label class="toggle-row">
-      <span>haptics</span>
+      <span>Haptics</span>
       <input type="checkbox" bind:checked={$hapticsEnabled} on:change={() => $hapticsEnabled && buzz()} />
     </label>
     <label class="toggle-row">
-      <span>sound effects</span>
+      <span>Sound effects</span>
       <input type="checkbox" bind:checked={$soundEnabled} on:change={() => $soundEnabled && sfx('match')} />
     </label>
     <label class="toggle-row">
-      <span>reduce motion</span>
+      <span>Reduce motion</span>
       <input type="checkbox" bind:checked={$reducedMotion} />
     </label>
     <div class="toggle-row">
-      <span id="ts-label">text size</span>
+      <span id="ts-label">Text size</span>
       <select bind:value={$textScale} aria-labelledby="ts-label" class="select">
-        <option value={1}>normal</option>
-        <option value={1.12}>large</option>
-        <option value={1.25}>largest</option>
+        <option value={1}>Normal</option>
+        <option value={1.12}>Large</option>
+        <option value={1.25}>Largest</option>
       </select>
     </div>
     {#if $installPrompt && !isStandalone()}
-      <button class="row-btn" on:click={installApp}>install on this phone →</button>
+      <button class="row-btn" on:click={installApp}>Install on this phone →</button>
     {/if}
   </div>
 
   <div class="section">
-    <p class="label">screening room</p>
-    <button class="row-btn" on:click={onEditTaste}>edit your taste →</button>
+    <p class="label">Screening room</p>
+    <button class="row-btn" on:click={onEditTaste}>Edit your taste →</button>
   </div>
 
   <div class="section">
-    <p class="label">your space</p>
+    <p class="label">Your space</p>
     <p class="space-name">{room.display_name || `space ${room.code}`} · <span class="code">{room.code}</span></p>
-    <button class="row-btn" on:click={copyCode}>copy invite link</button>
-    <button class="row-btn" on:click={onSwitchSpace}>switch space →</button>
-    <button class="row-btn danger" on:click={onLeaveRoom}>leave this space</button>
+    <button class="row-btn" on:click={copyCode}>Copy invite link</button>
+    <button class="row-btn" on:click={onSwitchSpace}>Switch space →</button>
+    <button class="row-btn danger" on:click={onLeaveRoom}>Leave this space</button>
   </div>
 
   <div class="section">
-    <p class="label">help</p>
+    <p class="label">Help</p>
     <button class="row-btn" on:click={() => onOpenInfo('help')}>how it works →</button>
     <button class="row-btn" on:click={() => onOpenInfo('privacy')}>privacy →</button>
   </div>
 
-  <p class="fineprint">watch data and posters provided by TMDB.</p>
+  <p class="fineprint">Watch data and posters provided by TMDB.</p>
 </div>
 
 <style>
-  .select { background: var(--surface-2); color: var(--text); border: none; padding: 8px 10px; font-family: var(--font-body); font-size: 14px; }
+  .select { border-radius: var(--radius); background: var(--surface-2); color: var(--text); border: none; padding: 8px 10px; font-family: var(--font-body); font-size: 16px; }
   .settings { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
   .head { display: flex; justify-content: space-between; align-items: center; }
-  .title { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
-  .close {
+  .title { font-family: var(--font-display); font-weight: 400; font-size: 32px; }
+  .close { border-radius: var(--radius);
     background: var(--surface-2); border: none; color: var(--text);
-    font-family: var(--font-mono); font-size: 14px; 
+    font-family: var(--font-mono); font-size: 16px; 
     padding: 8px 14px; cursor: pointer;
   }
   .section { display: flex; flex-direction: column; gap: 10px; }
   .label {
-    font-family: var(--font-mono); font-size: 14px; 
+    font-family: var(--font-mono); font-size: 16px; 
     color: var(--text-soft);
   }
   .name-row { display: flex; gap: 8px; }
   .name-row .input { flex: 1; min-width: 0; }
-  .input {
+  .input { border-radius: var(--radius);
     flex: 1; background: var(--surface); border: none; color: var(--text);
     font-family: var(--font-body); font-size: 15px; padding: 12px 14px;
   }
-  .mini {
+  .mini { border-radius: var(--radius);
     background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll);
     border: none; font-family: var(--font-display); font-weight: 400;
     font-size: 20px; padding: 0 16px; cursor: pointer;
   }
-  .toggle-row {
+  .toggle-row { border-radius: var(--radius);
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--surface); padding: 12px 14px; font-size: 14px; cursor: pointer;
+    background: var(--surface); padding: 12px 14px; font-size: 16px; cursor: pointer;
   }
-  .row-btn {
+  .row-btn { border-radius: var(--radius);
     background: var(--surface); border: none; color: var(--text); text-align: left;
-    font-family: var(--font-body); font-size: 14px; padding: 12px 14px; cursor: pointer;
+    font-family: var(--font-body); font-size: 16px; padding: 12px 14px; cursor: pointer;
   }
   .row-btn.danger { color: var(--danger); }
-  .space-name { font-size: 14px; }
+  .space-name { font-size: 16px; }
   .code { font-family: var(--font-mono); color: var(--text-soft); }
-  .fineprint { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
+  .fineprint { font-family: var(--font-mono); font-size: 16px; color: var(--text-soft); }
 </style>

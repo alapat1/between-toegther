@@ -25,34 +25,33 @@
   }
   function copy() {
     navigator.clipboard?.writeText(link).then(
-      () => toast('invite link copied', 'success'),
-      () => toast(`your space code is ${code}`)
+      () => toast('Link copied', 'success'),
+      () => toast(`Your code is ${code}`)
     );
   }
 </script>
 
 <div class="share">
-  <p class="label">space code</p>
-  <p class="code" aria-label={'space code ' + code.split('').join(' ')}>{code}</p>
+  {#if canShare}<button class="primary" on:click={share}>Send the link</button>{/if}
   <div class="row">
-    {#if canShare}<button class="primary" on:click={share}>share invite</button>{/if}
-    <button class:primary={!canShare} on:click={copy}>copy link</button>
-    <button on:click={() => (showQr = !showQr)} aria-expanded={showQr}>{showQr ? 'hide QR' : 'show QR'}</button>
+    <button class:primary={!canShare} on:click={copy}>Copy link</button>
+    <button on:click={() => (showQr = !showQr)} aria-expanded={showQr}>{showQr ? 'Hide QR' : 'Show QR'}</button>
   </div>
   {#if showQr}
     <div class="qr" role="img" aria-label="QR code for the invite link">{@html svg}</div>
-    <p class="hint">they can scan this with their camera.</p>
+    <p class="hint">Scan it with their phone camera.</p>
   {/if}
+  <p class="hint">Or tell them the code <b aria-label={code.split('').join(' ')}>{code}</b></p>
 </div>
 
 <style>
-  .share { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }
-  .label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); margin: 0; }
-  .code { font-family: var(--font-mono); font-size: 28px; margin: 0; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  button { background: var(--surface-2); color: var(--text); border: none; border-radius: var(--radius); padding: 14px 18px; font-family: var(--font-display); font-weight: 400; font-size: 20px; cursor: pointer; }
-  button.primary { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
-  .qr { border-radius: 12px; background: #fff; padding: 8px; width: 200px; height: 200px; }
+  .share { display: flex; flex-direction: column; gap: 10px; width: 100%; color: #15110d; }
+  .row { display: flex; gap: 10px; }
+  button { flex: 1; background: #15110d1f; color: #15110d; border: 0; border-radius: var(--radius); min-height: 56px; padding: 0 14px; font: 400 20px var(--font-display); cursor: pointer; }
+  button.primary { background: #15110d; color: #fff; }
+  .share > button { flex: none; }
+  .qr { align-self: center; border-radius: var(--radius); background: #fff; padding: 10px; width: 210px; height: 210px; }
   .qr :global(svg) { width: 100%; height: 100%; display: block; }
-  .hint { font-size: 14px; color: var(--text-soft); margin: 0; }
+  .hint { font-size: 16px; font-weight: 500; margin: 0; text-align: center; }
+  .hint b { font: 400 22px var(--font-display); letter-spacing: 0.08em; }
 </style>

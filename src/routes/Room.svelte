@@ -1,5 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
+  import '../styles/onboard.css';
   import Lobby from '../lib/Lobby.svelte';
   import WYR from '../games/wyr/WYR.svelte';
   import TOD from '../games/tod/TOD.svelte';
@@ -482,28 +483,26 @@
 </script>
 
 {#if loading}
-  <p class="status loading">opening your space<span class="dots"></span></p>
+  <p class="status loading">Opening your space<span class="dots"></span></p>
 {:else if !room}
-  <div class="join-card">
+  <div class="ob pink">
+    <div class="top"><span class="brand">between &amp; together</span>{#if joinState !== 'full' && joinState !== 'missing'}<button class="plain" on:click={backToStart}>Not now</button>{/if}</div>
     {#if joinState === 'prompt' || joinState === 'joining'}
-      {#if inviter}<div class="join-peep"><Peep avatar={inviter.avatar} id={inviter.name} face="big" /></div>{/if}
-      <p class="join-title">{inviter ? `${inviter.name} wants to play with you` : "you've been invited to play"}</p>
-      <p class="join-sub">join once and you stay connected.</p>
-      <button class="join-btn" disabled={joinState === 'joining'} on:click={acceptJoin}>{joinState === 'joining' ? 'joining…' : inviter ? `join ${inviter.name}` : 'join'}</button>
-      <button class="join-link" on:click={backToStart}>not now</button>
+      <div class="body"><h2>{inviter ? `${inviter.name} wants to play with you` : "You're invited to play"}</h2><p>Join once and you stay connected.</p></div>
+      <div class="cast"><div><Peep avatar={inviter?.avatar} id={inviter?.name || code} face="big" /></div></div>
+      <button class="ledge" disabled={joinState === 'joining'} on:click={acceptJoin}>{joinState === 'joining' ? 'Joining…' : inviter ? `Join ${inviter.name}` : 'Join'}</button>
     {:else if joinState === 'full'}
-      <p class="join-title">this space is already full</p>
-      <p class="join-sub">a space holds two people, and both seats are taken. ask them for a new invite, or start your own.</p>
-      <button class="join-btn" on:click={backToStart}>start my own space</button>
+      <div class="body"><h2>This space is full</h2><p>Two people are already in it. Ask for a new link, or invite someone yourself.</p></div>
+      <div class="cast"><div><Peep id={code} face="fear" /></div></div>
+      <button class="ledge" on:click={backToStart}>Invite someone</button>
     {:else if joinState === 'missing'}
-      <p class="join-title">we can't find that space</p>
-      <p class="join-sub">the link may be mistyped or the space was closed. check the code with the person who invited you.</p>
-      <button class="join-btn" on:click={backToStart}>back to start</button>
+      <div class="body"><h2>We can't find that space</h2><p>The link may be mistyped or too old. Ask whoever sent it for a new one.</p></div>
+      <div class="cast"><div><Peep id={code} face="think" /></div></div>
+      <button class="ledge" on:click={backToStart}>Back to start</button>
     {:else}
-      <p class="join-title">that didn't work</p>
-      <p class="join-sub">check your connection and try again.</p>
-      <button class="join-btn" on:click={acceptJoin}>try again</button>
-      <button class="join-link" on:click={backToStart}>back to start</button>
+      <div class="body"><h2>That didn't work</h2><p>Check your connection and try again.</p></div>
+      <div class="cast"><div><Peep id={code} face="fear" /></div></div>
+      <button class="ledge" on:click={acceptJoin}>Try again</button>
     {/if}
   </div>
 {:else}
@@ -517,14 +516,14 @@
     {#if renaming}
       <input class="name-input" bind:value={nameDraft} on:keydown={(e) => e.key === 'Enter' && saveRename()} on:blur={saveRename} use:focusOnMount aria-label="space name" />
     {:else}
-      <button class="name-btn" on:click={startRenaming}>{room.display_name || `space ${room.code}`}</button>
+      <button class="name-btn" on:click={startRenaming}>{room.display_name || `Space ${room.code}`}</button>
     {/if}
     <span class="presence-label" class:away={partnerStatus==='away'}>
       <i class="dot" aria-hidden="true"></i>
-      {#if !partner}waiting…
-      {:else if partnerStatus === 'away'}away
-      {:else if partnerStatus === 'screening'}screening
-      {:else}here{/if}
+      {#if !partner}Waiting
+      {:else if partnerStatus === 'away'}Away
+      {:else if partnerStatus === 'screening'}In screening room
+      {:else}Here{/if}
     </span>
     <button class="menu-btn" aria-label="space menu" on:click={() => (menuOpen = !menuOpen)}>⋯</button>
   </div>
@@ -533,21 +532,21 @@
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
     <div class="menu-scrim" class:floating={onStage} on:click={() => (menuOpen = false)}></div>
     <div class="menu" class:floating={onStage}>
-      <button class="menu-item" on:click={copyInviteLink}>copy invite link</button>
-      <button class="menu-item" on:click={() => { historyOpen = true; menuOpen = false; }}>past games</button>
+      <button class="menu-item" on:click={copyInviteLink}>Copy invite link</button>
+      <button class="menu-item" on:click={() => { historyOpen = true; menuOpen = false; }}>Past games</button>
       {#if game}
-        <button class="menu-item" on:click={() => { howTo = true; menuOpen = false; }}>how to play</button>
+        <button class="menu-item" on:click={() => { howTo = true; menuOpen = false; }}>How to play</button>
       {/if}
       {#if partner}
-        <button class="menu-item" on:click={sendNudge}>nudge {partner.display_name}</button>
+        <button class="menu-item" on:click={sendNudge}>Nudge {partner.display_name}</button>
       {/if}
-      <button class="menu-item" on:click={startRenaming}>rename space</button>
-      <button class="menu-item" on:click={openSettings}>settings</button>
-      <button class="menu-item" on:click={switchSpace}>switch space</button>
+      <button class="menu-item" on:click={startRenaming}>Rename space</button>
+      <button class="menu-item" on:click={openSettings}>Settings</button>
+      <button class="menu-item" on:click={switchSpace}>Switch space</button>
       {#if game}
-        <button class="menu-item danger" on:click={endCurrentGame}>end current game</button>
+        <button class="menu-item danger" on:click={endCurrentGame}>End current game</button>
       {/if}
-      <button class="menu-item danger" on:click={doLeaveRoom}>leave this space</button>
+      <button class="menu-item danger" on:click={doLeaveRoom}>Leave this space</button>
     </div>
   {/if}
 
@@ -631,46 +630,16 @@
 {/if}
 
 <style>
-  .join-card { padding: 40px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-  .join-peep { width: 190px; height: 190px; }
-  .join-peep :global(img) { width: 100%; height: 100%; display: block; }
-  .join-title { font: 400 30px/1.1 var(--font-display); margin: 0; overflow-wrap: anywhere; }
-  .join-sub { color: var(--text-soft); font-size: 15px; line-height: 1.5; margin: 0; }
-  .join-btn { border-radius: var(--radius); width: 100%; background: var(--accent-summer-green); color: var(--on-accent-summer-green); border: none; padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
-  .join-btn:disabled { opacity: 0.6; }
-  .join-link { background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; }
   .loading .dots::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
   @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
   .presence-label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-family:var(--font-mono); font-size: 14px; color:var(--accent-summer-green); }
-  .presence-label .dot { width:8px; height:8px; background:currentColor; display:block; }
+  .presence-label .dot { width:8px; height:8px; background:currentColor; border-radius:50%; display:block; }
   .presence-label.away { color:var(--text-soft); }
   .offline-banner { background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 14px; padding: 8px 12px; text-align: center; }
-  .room-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 24px;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    color: var(--text-soft);
-    margin-bottom: -8px;
-    position: relative;
-    z-index: 1;
-  }
-  .name-btn {
-    background: none; border: none; color: var(--text-soft);
-    font-family: var(--font-mono); font-size: 14px; 
-    cursor: pointer; padding: 0;
-  }
-  .name-input {
-    background: var(--surface); border: none; color: var(--text);
-    font-family: var(--font-mono); font-size: 14px; 
-    padding: 4px 8px; max-width: 50%;
-  }
-  .menu-btn {
-    background: var(--surface); border: none; color: var(--text);
-    font-size: 16px; line-height: 1; padding: 4px 10px; cursor: pointer;
-  }
+  .room-header { display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) 20px 10px; position: relative; z-index: 1; }
+  .name-btn { background: none; border: 0; color: var(--text); font: 700 17px var(--font-body); cursor: pointer; padding: 0; min-height: 44px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name-input { background: #fff; color: #15110d; border: 0; border-radius: 12px; font: 700 17px var(--font-body); padding: 9px 12px; min-width: 0; flex: 1; }
+  .menu-btn { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 0; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
   .menu-scrim { position: fixed; inset: 0; z-index: 19; }
   .menu {
     position: absolute; right: 24px; top: 52px; z-index: 20;

@@ -18,7 +18,7 @@
 
 <style>
   .scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 90; }
-  .dialog {
+  .dialog { border-radius: var(--radius);
     position: fixed;
     left: 50%;
     bottom: calc(15vh + env(safe-area-inset-bottom, 0px));
@@ -36,6 +36,6 @@
     border: none; padding: 12px 20px; cursor: pointer;
     box-shadow: 0 4px 0 0 #00000059; font-size: 20px;
   }
-  .btn.cancel { background: var(--surface-2); color: var(--text); }
-  .btn.action { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
+  .btn.cancel { border-radius: var(--radius); background: var(--surface-2); color: var(--text); }
+  .btn.action { border-radius: var(--radius); background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
 </style>

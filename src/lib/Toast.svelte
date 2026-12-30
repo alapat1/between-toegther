@@ -23,11 +23,11 @@
     width: min(92vw, 420px);
     pointer-events: none;
   }
-  .toast {
+  .toast { border-radius: var(--radius);
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 16px;
     padding: 12px 16px;
     box-shadow: 0 4px 0 0 #00000059;
     animation: toast-in 0.25s cubic-bezier(0.2, 1.1, 0.3, 1);

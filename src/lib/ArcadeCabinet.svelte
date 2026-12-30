@@ -13,7 +13,7 @@
   export let showHeatDial = false;
   export let showModeToggle = false; // truth or dare: who picks truth/dare
   export let partnerPresent = false;
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
   export let onBack = () => {};
   export let onStart; // (rounds, heat) => void — sends an invite, doesn't start directly
 
@@ -28,18 +28,18 @@
 </script>
 
 <div class="cabinet" style="--cab-accent: {accent}; --cab-on-accent: {onAccent};">
-  <button type="button" class="back" on:click={onBack}>← all games</button>
+  <button type="button" class="back" on:click={onBack}>← All games</button>
   <h2 class="marquee">{title}</h2>
 
   <div class="dial-row">
-    <label class="dial-label" for="rounds">rounds</label>
+    <label class="dial-label" for="rounds">Rounds</label>
     <input id="rounds" type="range" min={roundPresets[0]} max={roundPresets[roundPresets.length - 1]} step="1" bind:value={rounds} />
     <span class="dial-readout">{rounds}</span>
   </div>
 
   {#if showHeatDial}
     <div class="dial-row">
-      <label class="dial-label" for="heat">heat</label>
+      <label class="dial-label" for="heat">Heat</label>
       <input id="heat" type="range" min="0" max="3" step="1" bind:value={heat} />
       <span class="dial-readout">{heatLabels[heat]}</span>
     </div>
@@ -48,16 +48,16 @@
   {#if showModeToggle}
     <div class="mode-row" role="group" aria-label="who picks truth or dare">
       <button type="button" class="mode-opt" class:active={mode === 'self'} aria-pressed={mode === 'self'} on:click={() => (mode = 'self')}>
-        <strong>pick your own</strong><span>you choose truth or dare for yourself</span>
+        <strong>Pick your own</strong><span>You choose truth or dare for yourself</span>
       </button>
       <button type="button" class="mode-opt" class:active={mode === 'dealer'} aria-pressed={mode === 'dealer'} on:click={() => (mode = 'dealer')}>
-        <strong>pick for each other</strong><span>{partnerName} chooses for you, you choose for {partnerName}</span>
+        <strong>Pick for each other</strong><span>{partnerName} chooses for you, you choose for {partnerName}</span>
       </button>
     </div>
   {/if}
 
   <PlateButton accent={partnerPresent ? accent : 'var(--surface-2)'} onAccent={partnerPresent ? onAccent : 'var(--text-soft)'} disabled={!partnerPresent} on:click={sendInvite}>
-    {partnerPresent ? `ask ${partnerName} to play` : 'waiting for someone to join…'}
+    {partnerPresent ? `Ask ${partnerName} to play` : 'waiting for someone to join…'}
   </PlateButton>
 </div>
 

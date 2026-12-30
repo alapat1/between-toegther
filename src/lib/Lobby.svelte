@@ -12,7 +12,7 @@
   export let partnerStatus = null;
   export let me = null;       // { name, avatar, id }
   export let partner = null;  // { name, avatar, id } or null until they join
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
   export let roomCode = '';
   export let onCopyInvite = () => {};
   export let onStartWYR;   // (rounds) => void — actually sends an invite now, see Room.svelte
@@ -47,57 +47,56 @@
     {/if}
   </div>
   <div class="names">
-    <span><b>{me?.name || 'you'}</b>you</span>
-    <span>{#if partner}<b>{partner.name}</b>{away ? 'not here right now' : 'here now'}{:else}<b>your person</b>not here yet{/if}</span>
+    <span><b>{me?.name || 'You'}</b>You</span>
+    <span>{#if partner}<b>{partner.name}</b>{away ? 'Not here right now' : 'Here now'}{:else}<b>Free seat</b>invite anyone{/if}</span>
   </div>
 
   {#if !partnerPresent}
     <div class="solo-card">
-      <p class="solo-title">bring your person in</p>
-      <p class="solo-sub" role="status">send them this once. after that you stay connected, every time you both open the app.</p>
+      <h2 class="solo-title">Invite anyone</h2>
+      <p class="solo-sub" role="status">Send this link. Once they join, you stay connected and can pick a game.</p>
       <InviteShare code={roomCode} {me} />
     </div>
-  {/if}
-  {#if !picked}
-    <h2 class="select">pick a game</h2>
+  {:else if !picked}
+    <h2 class="select">Pick a game</h2>
     <div class="menu">
       <button class="row" style="--c: var(--accent-blue-atoll)" on:click={() => (picked = 'wyr')}>
         <span class="ico"><Icon name="wyr" size={36} /></span>
-        <span class="txt"><span class="t">would you rather</span><span class="d">two options · no timer</span></span>
+        <span class="txt"><span class="t">Would you rather</span><span class="d">Two options, no timer</span></span>
         <Icon name="chevron" size={24} />
       </button>
       <button class="row" style="--c: var(--accent-orange-pop)" on:click={() => (picked = 'tod')}>
         <span class="ico"><Icon name="tod" size={36} /></span>
-        <span class="txt"><span class="t">truth or dare</span><span class="d">4 heat levels</span></span>
+        <span class="txt"><span class="t">Truth or dare</span><span class="d">Four heat levels</span></span>
         <Icon name="chevron" size={24} />
       </button>
       <button class="row" style="--c: var(--accent-freesia)" on:click={() => (picked = 'spin')}>
         <span class="ico"><Icon name="spin" size={36} /></span>
-        <span class="txt"><span class="t">spin the wheel</span><span class="d">take turns</span></span>
+        <span class="txt"><span class="t">Spin the wheel</span><span class="d">Take turns</span></span>
         <Icon name="chevron" size={24} />
       </button>
       <button class="row" style="--c: var(--accent-summer-green)" on:click={() => (picked = 'fs')}>
         <span class="ico"><Icon name="fs" size={36} /></span>
-        <span class="txt"><span class="t">finger smash</span><span class="d">30 seconds · most taps wins</span></span>
+        <span class="txt"><span class="t">Finger smash</span><span class="d">30 seconds, most taps wins</span></span>
         <Icon name="chevron" size={24} />
       </button>
       <button class="row" style="--c: var(--accent-fruit-dove)" on:click={onOpenScreeningRoom}>
         <span class="ico"><Icon name="screening" size={36} /></span>
-        <span class="txt"><span class="t">screening room</span><span class="d">pick a movie together</span></span>
+        <span class="txt"><span class="t">Screening room</span><span class="d">Pick a movie together</span></span>
         <Icon name="chevron" size={24} />
       </button>
     </div>
   {:else if picked === 'wyr'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="Would you rather" accent="var(--accent-blue-atoll)" onAccent="var(--on-accent-blue-atoll)" roundPresets={[5, 10, 20]} {partnerPresent} {partnerName} onStart={(rounds) => onStartWYR(rounds)} />
   {:else if picked === 'tod'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode) => onStartTOD(rounds, heat, mode)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="Truth or dare" accent="var(--accent-orange-pop)" onAccent="var(--on-accent-orange-pop)" roundPresets={[6, 12, 20]} showHeatDial showModeToggle {partnerPresent} {partnerName} onStart={(rounds, heat, mode) => onStartTOD(rounds, heat, mode)} />
   {:else if picked === 'spin'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="spin" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="Spin the wheel" accent="var(--accent-freesia)" onAccent="var(--on-accent-freesia)" roundPresets={[6, 10, 16]} {partnerPresent} {partnerName} onStart={(rounds) => onStartSpin(rounds)} />
   {:else if picked === 'fs'}
-    <ArcadeCabinet onBack={() => (picked = null)} title="finger smash" accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" roundPresets={[3, 5, 9]} {partnerPresent} {partnerName} onStart={(rounds) => onStartFS(rounds)} />
+    <ArcadeCabinet onBack={() => (picked = null)} title="Finger smash" accent="var(--accent-summer-green)" onAccent="var(--on-accent-summer-green)" roundPresets={[3, 5, 9]} {partnerPresent} {partnerName} onStart={(rounds) => onStartFS(rounds)} />
   {/if}
 </div>
-<InstallHint />
+{#if partnerPresent}<InstallHint />{/if}
 
 <style>
   .lobby { padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
@@ -129,7 +128,7 @@
   .t { font: 400 22px/1.15 var(--font-display); }
   .d { font-size: 15px; font-weight: 500; }
 
-  .solo-card { background: var(--surface); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .solo-title { font: 400 22px/1.2 var(--font-display); margin: 0; }
-  .solo-sub { color: var(--text-soft); font-size: 16px; margin: 0; }
+  .solo-card { background: var(--accent-blue-atoll); color: #15110d; border-radius: 24px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .solo-title { font: 400 38px/1 var(--font-display); margin: 0; }
+  .solo-sub { font-size: 17px; font-weight: 500; margin: 0 0 6px; }
 </style>

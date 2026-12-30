@@ -6,7 +6,7 @@
   export let roomId;
   export let userId;
   export let partnerId;
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
   export let onClose;
 
   let rows = null; // null = loading
@@ -38,16 +38,16 @@
 
 <div class="history">
   <div class="head">
-    <p class="title">past games</p>
-    <button class="close" on:click={onClose}>done</button>
+    <p class="title">Past games</p>
+    <button class="close" on:click={onClose}>Done</button>
   </div>
 
   {#if rows === null}
-    <p class="empty" role="status">loading…</p>
+    <p class="empty" role="status">Loading…</p>
   {:else if failed}
-    <p class="empty" role="alert">couldn't load your history — check your connection and try again.</p>
+    <p class="empty" role="alert">Couldn't load your history — check your connection and try again.</p>
   {:else if rows.length === 0}
-    <p class="empty">nothing here yet. finish a game and it will show up here.</p>
+    <p class="empty">Nothing here yet. finish a game and it will show up here.</p>
   {:else}
     <ul>
       {#each rows as g}
@@ -67,12 +67,12 @@
 <style>
   .history { position: fixed; inset: 0; z-index: 38; background: var(--bg); overflow-y: auto; padding: 20px max(24px, calc((100vw - 480px) / 2 + 24px)) 40px; display: flex; flex-direction: column; gap: 16px; }
   .head { display: flex; justify-content: space-between; align-items: center; }
-  .title { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
-  .close { background: none; border: none; color: var(--accent-blue-atoll); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; }
+  .title { font-family: var(--font-display); font-weight: 400; font-size: 32px; margin: 0; }
+  .close { background: none; border: none; color: var(--accent-blue-atoll); font-family: var(--font-mono); font-size: 16px; cursor: pointer; padding: 8px 0; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  li { background: var(--surface); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  li { border-radius: var(--radius); background: var(--surface); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .game { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
-  .result { color: var(--text-soft); font-size: 13px; margin: 2px 0 0; }
-  .when { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); white-space: nowrap; }
+  .result { color: var(--text-soft); font-size: 16px; margin: 2px 0 0; }
+  .when { font-family: var(--font-mono); font-size: 16px; color: var(--text-soft); white-space: nowrap; }
   .empty { color: var(--text-soft); font-size: 15px; line-height: 1.5; }
 </style>

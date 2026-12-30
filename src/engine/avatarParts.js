@@ -42,6 +42,8 @@ export function poseFor(mood, a) {
 export function randomParts() {
   const p = {};
   for (const k of KEYS) p[k] = CHOICES[k] ? CHOICES[k][rnd(CHOICES[k].length)] : rnd(SIZES[k]);
+  // first impressions: start with a friendly face
+  p.f = CHOICES.f[[0, 3][rnd(2)]];
   // facial hair and glasses are the exception, not the rule
   if (Math.random() < 0.75) p.b = 0;
   if (Math.random() < 0.7) p.a = 0;

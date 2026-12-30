@@ -8,7 +8,7 @@
   export let game;
   export let userId;
   export let partnerId;
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
 
   $: s = game.state;
   $: iAmReady = !!(s.readyTaps || {})[userId];

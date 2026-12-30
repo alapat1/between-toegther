@@ -4,7 +4,7 @@ const TITLES = { wyr: 'would you rather', tod: 'truth or dare', spin: 'spin the 
 export const gameTitle = (type) => TITLES[type] || type;
 
 /** -> { title, headline, sub, mine, theirs, finished } where mine/theirs are short stat strings. */
-export function summarizeGame(game, userId, partnerId, partnerName = 'your person') {
+export function summarizeGame(game, userId, partnerId, partnerName = 'the other player') {
   const s = game.state || {};
   const type = game.game_type;
   const finished = game.phase === 'ended' || game.phase === 'end';

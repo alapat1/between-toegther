@@ -13,7 +13,7 @@
   export let game;        // state.prompts, state.round, state.pips, state.readyForNext
   export let userId;
   export let partnerId;
-  export let partnerName = 'your person';
+  export let partnerName = 'the other player';
   export let myAvatar = null;
   export let partnerAvatar = null;
   export let moves = [];  // wyr_moves rows for this game

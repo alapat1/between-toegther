@@ -13,7 +13,6 @@
   import { updateReady } from './engine/connection.js';
   import NotFound from './lib/NotFound.svelte';
   import Info from './lib/Info.svelte';
-  import InstallHint from './lib/InstallHint.svelte';
   import { parseHash } from './engine/link.js';
   import { loadRenderer } from './engine/avatar.js';
 
@@ -118,22 +117,14 @@
   {:else if notFound}
     <NotFound onHome={goHome} />
   {:else if !user && !welcomed && !roomCode}
-    <Welcome onDone={finishWelcome} />
+    <Welcome onDone={finishWelcome} onHelp={() => (infoOpen = true)} />
   {:else}
-  <header class:compact={!!roomCode && !!user}>
-    <h1>between &amp; together</h1>
-  </header>
-
   {#if !user || !profile}
     <NameGate onReady={handleReady} code={roomCode} {inviter} />
   {:else if !roomCode}
-    <Landing userId={user.id} onRoomReady={goToRoom} />
-    <InstallHint />
+    <Landing userId={user.id} me={profile} onRoomReady={goToRoom} onHelp={() => (infoOpen = true)} />
   {:else}
     {#key roomCode}<Room code={roomCode} userId={user.id} {inviter} {joinProblem} />{/key}
-  {/if}
-  {#if !roomCode}
-    <button class="help-link" on:click={() => (infoOpen = true)}>help &amp; privacy</button>
   {/if}
   {/if}
   {#if infoOpen}<Info onClose={() => (infoOpen = false)} />{/if}
@@ -149,21 +140,9 @@
     min-height: 100vh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  header {
-    padding: 32px 24px 0;
-  }
   .offline-card { padding: 64px 24px; display: flex; flex-direction: column; gap: 12px; }
   .oc-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
   .oc-sub { color: var(--text-soft); line-height: 1.5; margin: 0; }
-  .oc-btn { margin-top: 8px; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); border: none; padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
+  .oc-btn { margin-top: 8px; background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); border: none; border-radius: var(--radius); padding: 16px; font-family: var(--font-display); font-weight: 400; cursor: pointer; box-shadow: 0 4px 0 0 #00000059; }
   .update-banner { display: block; width: 100%; border: none; background: var(--accent-summer-green); color: var(--on-accent-summer-green); font-family: var(--font-mono); font-size: 14px; padding: 12px; cursor: pointer; position: sticky; top: 0; z-index: 60; }
-  .help-link { display: block; margin: 28px 24px 0; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; padding: 8px 0; text-decoration: underline; }
-  header.compact { padding: 14px 24px 0; }
-  header.compact h1 { font-size: 13px; opacity: 0.7; }
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 20px;
-    margin: 0;
-  }
 </style>

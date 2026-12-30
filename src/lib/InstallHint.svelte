@@ -23,26 +23,26 @@
 {#if show()}
   <div class="hint">
     <div>
-      <p class="t">keep us on your home screen</p>
+      <p class="t">Keep us on your home screen</p>
       {#if $installPrompt}
-        <p class="s">opens full-screen, like an app.</p>
+        <p class="s">Opens full screen, like an app.</p>
       {:else}
-        <p class="s">tap the share button, then “add to home screen”.</p>
+        <p class="s">Tap the share button, then “Add to Home Screen”.</p>
       {/if}
     </div>
     <div class="btns">
-      {#if $installPrompt}<button class="go" on:click={install}>install</button>{/if}
-      <button class="x" on:click={dismiss} aria-label="dismiss">not now</button>
+      {#if $installPrompt}<button class="go" on:click={install}>Install</button>{/if}
+      <button class="x" on:click={dismiss} aria-label="dismiss">Not now</button>
     </div>
   </div>
 {/if}
 
 <style>
-  .hint { margin: 16px 24px 0; background: var(--surface); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .t { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
-  .s { color: var(--text-soft); font-size: 14px; margin: 2px 0 0; }
-  .btns { display: flex; gap: 6px; }
-  button { border: none; padding: 10px 12px; font-family: var(--font-mono); font-size: 14px; cursor: pointer; white-space: nowrap; }
-  .go { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
-  .x { background: none; color: var(--text-soft); }
+  .hint { margin: 4px 20px 24px; background: var(--surface); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .t { font: 400 22px/1.15 var(--font-display); margin: 0; }
+  .s { color: var(--text-soft); font-size: 16px; margin: 4px 0 0; }
+  .btns { display: flex; gap: 10px; }
+  button { border: 0; border-radius: 14px; min-height: 48px; padding: 0 18px; font: 700 16px var(--font-body); cursor: pointer; }
+  .go { background: var(--accent-freesia); color: var(--on-accent-freesia); }
+  .x { background: var(--surface-2); color: var(--text); }
 </style>

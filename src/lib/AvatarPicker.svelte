@@ -38,14 +38,14 @@
 </script>
 
 <div class="picker">
-  <div class="top">
+  <div class="now">
     {#if preview}<Avatar avatar={value} {id} size={96} />{/if}
-    <button type="button" class="surprise" on:click={surprise}><Icon name="zap" size={18} /> surprise me</button>
+    <button type="button" class="surprise" on:click={surprise}><Icon name="zap" size={18} /> Surprise me</button>
   </div>
 
   <div class="tabs" role="tablist" aria-label="what to change">
     {#each TABS as t}
-      <button type="button" role="tab" aria-selected={tab === t.id} class:on={tab === t.id} on:click={() => (tab = t.id)}>{t.label}</button>
+      <button type="button" role="tab" aria-selected={tab === t.id} class:on={tab === t.id} on:click={() => (tab = t.id)}>{t.label[0].toUpperCase() + t.label.slice(1)}</button>
     {/each}
   </div>
 
@@ -70,11 +70,11 @@
 
 <style>
   .picker { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; width: 100%; }
-  .top { display: flex; align-items: center; gap: 16px; }
-  .top :global(.avatar) { border-radius: 24px; }
+  .now { display: flex; align-items: center; gap: 16px; }
+  .now :global(.avatar) { border-radius: 24px; }
   .surprise { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-2); color: var(--text); border: none; border-radius: 99px; padding: 12px 18px; font: 700 15px var(--font-body); cursor: pointer; }
-  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-  .tabs button { background: var(--surface); color: var(--text); border: none; border-radius: 99px; min-height: 40px; padding: 8px 10px; font: 700 14px var(--font-body); cursor: pointer; }
+  .tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+  .tabs button { background: var(--surface); color: var(--text); border: none; border-radius: 99px; min-height: 40px; padding: 8px 8px; font: 700 14px var(--font-body); cursor: pointer; }
   .tabs button.on { background: var(--accent-freesia); color: var(--on-accent-freesia); }
   /* a sideways strip keeps the picker short, so "continue" stays in reach */
   .strip { display: grid; grid-auto-flow: column; grid-auto-columns: 84px; justify-content: start; gap: 10px; width: 100%; overflow-x: auto; padding: 6px 6px 12px; scrollbar-width: none; }
