@@ -22,3 +22,5 @@
 .ob .cast img { width: 100%; height: 100%; display: block; }
 .ob .cast > div + div img { scale: -1 1; }
 @keyframes ob-pop { from { translate: 0 100%; } }
+.ob .acts { display: flex; align-items: center; gap: 10px; }
+@media (max-height: 680px) { .ob .cast { min-height: 140px; margin-top: 0; } .ob .cast > div { flex-basis: 42vw; } }

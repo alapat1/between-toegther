@@ -29,7 +29,7 @@ export function randomSeed() {
 }
 
 export const formatAvatar = (styleId, seed) => `db:${styleId}:${seed}`;
-export const randomAvatar = () => encodeParts(randomParts());
+export const randomAvatar = (style = 'any') => encodeParts(randomParts(style));
 
 // ---- legacy emoji tiles ----
 export const EMOJIS = ['🦊', '🐼', '🐙', '🦄', '🐸', '🦉', '🐯', '🐳', '🌵', '🍉', '🎧', '🚀'];

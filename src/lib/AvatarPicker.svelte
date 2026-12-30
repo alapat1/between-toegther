@@ -3,8 +3,9 @@
   // Build your own look from Open Peeps parts: hair, face, beard, glasses, skin,
   // hair color, clothes, background. "surprise me" rolls a random one.
   import { parseAvatar, renderer, loadRenderer } from '../engine/avatar.js';
-  import { HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, CHOICES, randomParts, encodeParts } from '../engine/avatarParts.js';
+  import { HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, CHOICES, hairFor, randomParts, encodeParts } from '../engine/avatarParts.js';
   import Avatar from './Avatar.svelte';
+  import { avatarStyle } from '../engine/prefs.js';
   export let value = null;      // "dc:12.7.0.3.2.1.4.2" (or an older avatar)
   export let id = '';
   export let preview = true; // off when the screen already shows the character
@@ -28,13 +29,19 @@
   let tab = 'h';
   $: current = TABS.find((t) => t.id === tab);
   // A look saved before the choices were trimmed still shows its own part first.
-  const offered = (key, p) => (CHOICES[key].includes(p[key]) ? CHOICES[key] : [p[key], ...CHOICES[key]]);
+  function offered(key, p, style) {
+    const list = key === 'h' ? hairFor(style) : CHOICES[key];
+    return list.includes(p[key]) ? list : [p[key], ...list];
+  }
   // No hair on show, no hair colour to pick.
   $: swatches = current.color ? current : ['turban', 'noHair1'].includes(HEADS[parts.h]) ? null : current.also;
 
+  // the parent can hand us a new look (e.g. after switching woman/man)
+  $: if (value && value !== encodeParts(parts)) { const v = parseAvatar(value, id); if (v.kind === 'dc') parts = v.parts; }
+
   function emit() { value = encodeParts(parts); onChange(value); }
   function set(key, v) { parts = { ...parts, [key]: v }; emit(); }
-  function surprise() { parts = randomParts(); emit(); }
+  function surprise() { parts = randomParts($avatarStyle); emit(); }
 </script>
 
 <div class="picker">
@@ -51,14 +58,14 @@
 
   {#if swatches}
     <div class="options swatches" role="group" aria-label={swatches.label}>
-      {#each offered(swatches.id, parts) as idx, i}
+      {#each offered(swatches.id, parts, $avatarStyle) as idx, i}
         <button type="button" class="opt swatch" class:on={parts[swatches.id] === idx} aria-pressed={parts[swatches.id] === idx} aria-label="{swatches.label} {i + 1}" style="background: #{swatches.list[idx]}" on:click={() => set(swatches.id, idx)}></button>
       {/each}
     </div>
   {/if}
   {#if !current.color}
     <div class="options strip" class:two={current.id === 'h'} role="group" aria-label={current.label}>
-      {#each offered(current.id, parts) as idx}
+      {#each offered(current.id, parts, $avatarStyle) as idx}
         {@const name = current.off ? (idx ? current.list[idx - 1] : 'none') : current.list[idx]}
         <button type="button" class="opt" class:on={parts[current.id] === idx} aria-pressed={parts[current.id] === idx} aria-label="{current.label} {name}" on:click={() => set(current.id, idx)}>
           {#if $renderer}<img src={$renderer.renderParts({ ...parts, [current.id]: idx })} alt="" draggable="false" />{:else}<span class="ph"></span>{/if}

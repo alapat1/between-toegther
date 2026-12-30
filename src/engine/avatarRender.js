@@ -25,6 +25,8 @@ export function render(_styleId, seed) {
 // nothing. The hair path also carries the thin face outline, so we can't just
 // recolour it: instead lay a tinted copy on top with the thin lines eroded away.
 // Result: coloured hair, and the black ink outline stays.
+// These already show the chosen colour (and braids are too thin to tint).
+const COLOURED = ['hatBeanie', 'cornrows', 'cornrows2'];
 const HEAD_GROUP = '<g transform="matrix(.99789 0 0 1 156 62)">';
 function tintHair(svg, color) {
   const at = svg.indexOf(HEAD_GROUP);
@@ -66,7 +68,7 @@ export function renderParts(p, { face = null, cutout = false } = {}) {
       headContrastColor: [HAIR[p.r]],
       ...(cutout ? {} : { backgroundColor: [PART_BG[p.g]], backgroundType: ['solid'] })
     }).toString();
-    const colored = p.r && HEADS[p.h] !== 'hatBeanie' ? tintHair(svg, HAIR[p.r]) : svg;
+    const colored = p.r && !COLOURED.includes(HEADS[p.h]) ? tintHair(svg, HAIR[p.r]) : svg;
     uri = toUri(cutout ? uncrop(colored) : colored);
     partCache.set(key, uri);
   }

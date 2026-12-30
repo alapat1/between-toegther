@@ -2,7 +2,7 @@
   // Device + profile settings. Deliberately small: name (shared, Supabase),
   // haptics/motion (device-local, prefs.js), taste re-entry, space info.
   import { sb } from '../engine/supabase.js';
-  import { hapticsEnabled, soundEnabled, reducedMotion, textScale, buzz } from '../engine/prefs.js';
+  import { hapticsEnabled, soundEnabled, musicEnabled, reducedMotion, textScale, buzz } from '../engine/prefs.js';
   import { installPrompt, isStandalone } from '../engine/connection.js';
   import { sfx } from '../engine/sound.js';
   import { toast } from '../engine/toast.js';
@@ -81,6 +81,10 @@
     <label class="toggle-row">
       <span>Haptics</span>
       <input type="checkbox" bind:checked={$hapticsEnabled} on:change={() => $hapticsEnabled && buzz()} />
+    </label>
+    <label class="toggle-row">
+      <span>Music</span>
+      <input type="checkbox" bind:checked={$musicEnabled} />
     </label>
     <label class="toggle-row">
       <span>Sound effects</span>

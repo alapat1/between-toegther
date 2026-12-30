@@ -64,7 +64,7 @@ export async function done(game, userId) {
   if (game.state.choice === 'truth') {
     return guardedGameWrite(game.id, (current) => {
       if (current.state.phase !== 'prompt_active') return null;
-      return advanceRoundState(current.state);
+      return advanceRoundState(current.state, 'did');
     });
   }
   return guardedGameWrite(game.id, (current) => {
@@ -80,7 +80,7 @@ export async function skip(game, userId) {
   return guardedGameWrite(game.id, (current) => {
     if (current.state.phase !== 'prompt_active') return null;
     const skips = { ...current.state.skips, [userId]: (current.state.skips[userId] || 0) + 1 };
-    return advanceRoundState({ ...current.state, skips });
+    return advanceRoundState({ ...current.state, skips }, 'skip');
   });
 }
 
@@ -91,11 +91,21 @@ export async function judgeConfirm(game, completed) {
     if (current.state.phase !== 'judging') return null;
     const skips = { ...current.state.skips };
     if (!completed) skips[current.state.currentTurn] = (skips[current.state.currentTurn] || 0) + 1;
-    return advanceRoundState({ ...current.state, skips });
+    return advanceRoundState({ ...current.state, skips }, completed ? 'did' : 'nope');
   });
 }
 
-function advanceRoundState(state) {
+/** One player's game in numbers. Games from before `log` existed only know skips. */
+export function tally(state, id) {
+  const mine = (state.log || []).filter((e) => e.u === id);
+  const did = (c) => mine.filter((e) => e.c === c && e.r === 'did').length;
+  return { truths: did('truth'), dares: did('dare'), dodged: (state.skips || {})[id] || 0 };
+}
+
+// `log` remembers how each round ended (u: who performed, c: truth|dare,
+// r: did|nope|skip) so both phones can show the outcome and the final tally.
+function advanceRoundState(prev, r) {
+  const state = { ...prev, log: [...(prev.log || []), { u: prev.currentTurn, c: prev.choice, r }] };
   const nextRound = state.round + 1;
   if (nextRound >= state.totalRounds) {
     // ended_at releases unique_active_game_per_room so the room isn't

@@ -5,9 +5,10 @@
   import { onDestroy, tick } from 'svelte';
   import '../../styles/stage.css';
   import Peep from '../../lib/Peep.svelte';
+  import StageHud from '../../lib/StageHud.svelte';
   import { makeChoice, bothChosen, markReadyForNext } from './engine.js';
   import { sfx } from '../../engine/sound.js';
-  import { reducedMotion, soundEnabled, buzz } from '../../engine/prefs.js';
+  import { reducedMotion, buzz } from '../../engine/prefs.js';
   import { toastError } from '../../engine/toast.js';
 
   export let game;        // state.prompts, state.round, state.pips, state.readyForNext
@@ -227,13 +228,7 @@
     <p class="word" aria-hidden="true" style={word.length > 8 ? 'font-size: min(20cqw, 12cqh)' : ''}>{word}</p>
     <p class="both" aria-hidden="true">{phase === 'match' ? `You both said: ${prompt[picked === 'b' ? 1 : 0]}` : ''}</p>
 
-    <div class="hud">
-      <div class="pips" aria-hidden="true">{#each pips as p}<span class={p}></span>{/each}</div>
-      <button aria-label={$soundEnabled ? 'mute sound' : 'turn sound on'} on:click={() => ($soundEnabled = !$soundEnabled)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="#15110d" />{#if $soundEnabled}<path d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />{:else}<path d="M16 9.500l5 5M21 9.500l-5 5" />{/if}</svg>
-      </button>
-      <button aria-label="game menu" on:click={onMenu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
-    </div>
+    <StageHud {pips} {onMenu} />
 
     <button class="go" class:on={canGo} disabled={!canGo || iAmReady} on:click={next}>{goLabel}</button>
     <div class="sr-only" role="status">{say}</div>

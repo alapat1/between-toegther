@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseAvatar, formatAvatar, randomAvatar, STYLES, loadRenderer } from '../src/engine/avatar.js';
 import { inviteLink, parseHash } from '../src/engine/link.js';
-import { CHOICES, poseFor, HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, KEYS, randomParts, encodeParts, decodeParts } from '../src/engine/avatarParts.js';
+import { hairFor, CHOICES, poseFor, HEADS, FACES, BEARDS, GLASSES, SKIN, CLOTHES, HAIR, KEYS, randomParts, encodeParts, decodeParts } from '../src/engine/avatarParts.js';
 import * as openPeeps from '@dicebear/open-peeps';
 
 let n = 0;
@@ -71,5 +71,9 @@ await t('invite links carry who sent them, survive odd names, and old links stil
   assert.deepEqual(parseHash('#/r/abcd'), { code: 'ABCD', inviter: null });
   assert.equal(parseHash('#/nope'), null); assert.equal(parseHash(''), null);
   assert.equal(parseHash('#/r/ABCD?from=' + 'x'.repeat(99)).inviter.name.length, 24);
+});
+await t('woman/man only change the starting look: every hairstyle stays on offer', () => {
+  for (const st of ['woman', 'man', 'any']) { assert.deepEqual([...hairFor(st)].sort(), [...CHOICES.h].sort()); for (let i = 0; i < 100; i++) assert.ok(randomAvatar(st).length <= 24); }
+  for (let i = 0; i < 200; i++) assert.equal(randomParts('woman').b, 0);
 });
 console.log(`\n${n} passed`);

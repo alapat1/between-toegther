@@ -18,6 +18,9 @@ function persisted(key, initial) {
 
 export const hapticsEnabled = persisted('bt-haptics', true);
 export const soundEnabled = persisted('bt-sound', true);
+export const musicEnabled = persisted('bt-music', true);
+/** starting point for new looks: 'woman' | 'man' | 'any'. Stays on this phone. */
+export const avatarStyle = persisted('bt-avatar-style', 'any');
 /** text size multiplier: 1 normal, 1.12 large, 1.25 largest */
 export const textScale = persisted('bt-text-scale', 1);
 export const reducedMotion = persisted(

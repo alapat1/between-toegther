@@ -93,10 +93,10 @@
 .stage .go:active:enabled { color: var(--sun); }
 .stage .go:disabled { color: #b9b3a8; }
 .stage .go:focus-visible { outline: 4px solid #fff; outline-offset: -9px; border-radius: 18px; }
-.stage .hud { position: absolute; z-index: 10; inset-inline: 5cqw 3cqw; top: max(12px, env(safe-area-inset-top)); height: 44px; display: flex; align-items: center; gap: 2px; pointer-events: none; }
+.stage .hud { color: var(--ink); position: absolute; z-index: 10; inset-inline: 5cqw 3cqw; top: max(12px, env(safe-area-inset-top)); height: 44px; display: flex; align-items: center; gap: 2px; pointer-events: none; }
 .stage .hud button { pointer-events: auto; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .stage .hud .text { width: auto; padding: 0 16px; height: 40px; border-radius: 20px; background: var(--ink); color: #fff; font-weight: 700; }
-.stage .hud svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stage .hud svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .stage .pips { flex: 1; display: flex; gap: min(6px, 1cqw); margin-right: 8px; }
 .stage .pips span { flex: 1; height: 10px; border-radius: 9px; background: #15110d2e; }
 .stage .pips .now { background: var(--ink); }

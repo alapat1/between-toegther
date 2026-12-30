@@ -32,7 +32,7 @@
     {#each FAQ as [q, a]}
       <div class="item"><h3>{q}</h3><p>{a}</p></div>
     {/each}
-    <div class="item"><h3>Credits</h3><p>Avatars are made with DiceBear (MIT) using the Open Peeps style by Pablo Stanley (public domain, CC0). QR codes by qrcode-generator (MIT). Icons by Lucide (ISC).</p></div>
+    <div class="item"><h3>Credits</h3><p>Avatars are made with DiceBear (MIT) using the Open Peeps style by Pablo Stanley (public domain, CC0). QR codes by qrcode-generator (MIT). Icons by Lucide (ISC). Flowers, tomatoes and feathers from Microsoft Fluent Emoji (MIT).</p></div>
   {:else}
     <div class="item"><h3>What we keep</h3><p>Your first name or nickname, your avatar, the spaces you belong to, and the game state while you play (for example, which option you picked in would you rather). There are no accounts, passwords or email addresses.</p></div>
     <div class="item"><h3>Who can see it</h3><p>Only the two people in a space can see what happens in it. We don’t sell data, show ads, or run advertising trackers.</p></div>

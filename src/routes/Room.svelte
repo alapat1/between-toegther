@@ -22,6 +22,7 @@
   import { nameOr } from '../engine/copy.js';
   import { focusOnMount } from '../engine/a11y.js';
   import Peep from '../lib/Peep.svelte';
+  import MusicButton from '../lib/MusicButton.svelte';
   import GameInvite from '../lib/GameInvite.svelte';
   import { inviteLink } from '../engine/link.js';
   import HowToPlay from '../lib/HowToPlay.svelte';
@@ -72,7 +73,8 @@
   $: myView = game ? 'game' : screeningOpen ? 'screening' : 'lobby';
   $: if (presence) presence.setStatus(myView);
   // These screens take over the whole phone, so banners and the menu float above them.
-  $: onStage = (game?.game_type === 'wyr' || (!game && recap?.game_type === 'wyr')) && !settingsOpen;
+  const FULL = ['wyr', 'tod'];
+  $: onStage = (FULL.includes(game?.game_type) || (!game && FULL.includes(recap?.game_type))) && !settingsOpen;
   // Attach where-we-were context to every logged error.
   $: setErrorContext({ roomId: room?.id || null, gameType: game?.game_type || null, view: myView });
 
@@ -128,8 +130,8 @@
   $: if (game && game.id !== howToForId) {
     howToForId = game.id;
     try {
-      // (would you rather teaches itself in the first round)
-      if (game.game_type !== 'wyr' && localStorage.getItem('bt-howto-' + game.game_type) !== '1') {
+      // (the full-screen games teach themselves in the first round)
+      if (!FULL.includes(game.game_type) && localStorage.getItem('bt-howto-' + game.game_type) !== '1') {
         localStorage.setItem('bt-howto-' + game.game_type, '1');
         howTo = true;
       }
@@ -525,6 +527,7 @@
       {:else if partnerStatus === 'screening'}In screening room
       {:else}Here{/if}
     </span>
+    <div class="tools">{#if !onStage}<MusicButton />{/if}</div>
     <button class="menu-btn" aria-label="space menu" on:click={() => (menuOpen = !menuOpen)}>⋯</button>
   </div>
 
@@ -579,7 +582,10 @@
       myAvatar={selfOf(room.members, userId)?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
     {/key}
   {:else if game && game.game_type === 'tod'}
-    <TOD {game} {userId} partnerId={partner?.user_id} {partnerName} />
+    {#key game.id}
+      <TOD {game} {userId} partnerId={partner?.user_id} {partnerName}
+        myAvatar={myself?.avatar || null} partnerAvatar={partner?.avatar || null} onMenu={() => (menuOpen = !menuOpen)} />
+    {/key}
   {:else if game && game.game_type === 'spin'}
     <Spin {game} {userId} partnerId={partner?.user_id} {partnerName} />
   {:else if game && game.game_type === 'fs'}
@@ -639,7 +645,8 @@
   .room-header { display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top)) 20px 10px; position: relative; z-index: 1; }
   .name-btn { background: none; border: 0; color: var(--text); font: 700 17px var(--font-body); cursor: pointer; padding: 0; min-height: 44px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .name-input { background: #fff; color: #15110d; border: 0; border-radius: 12px; font: 700 17px var(--font-body); padding: 9px 12px; min-width: 0; flex: 1; }
-  .menu-btn { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 0; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+  .tools { margin-left: auto; margin-right: -4px; }
+  .menu-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 0; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
   .menu-scrim { position: fixed; inset: 0; z-index: 19; }
   .menu {
     position: absolute; right: 24px; top: 52px; z-index: 20;

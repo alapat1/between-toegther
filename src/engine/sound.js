@@ -6,6 +6,9 @@ let ctx = null;
 let on = true;
 soundEnabled.subscribe((v) => (on = v));
 
+/** the one shared audio context (null if unsupported) */
+export const audioContext = () => audio();
+
 function audio() {
   if (typeof window === 'undefined') return null;
   if (!ctx) {
@@ -43,6 +46,9 @@ const SOUNDS = {
   clash: () => { tone(170, 0, 0.4, 'sawtooth', 0.1, 60); tone(233, 0.05, 0.35, 'square', 0.05, 82); },
   pop: () => tone(260, 0, 0.13, 'triangle', 0.18, 620),
   duck: () => tone(420, 0, 0.12, 'triangle', 0.1, 180),
+  reveal: () => [392, 494, 587].forEach((f, i) => tone(f, i * 0.06, 0.22, 'triangle', 0.12)),
+  drum: () => { for (let i = 0; i < 12; i++) tone(110 + (i % 2) * 14, i * 0.06, 0.06, 'triangle', 0.05 + i * 0.008); },
+  cluck: () => [0, 0.16, 0.32].forEach((t, i) => tone(i === 2 ? 760 : 560, t, i === 2 ? 0.24 : 0.08, 'square', 0.05, i === 2 ? 420 : 380)),
   lock: () => tone(660, 0, 0.07, 'square', 0.05),
   spin: () => { for (let i = 0; i < 8; i++) tone(300 + i * 40, i * 0.12, 0.07, 'square', 0.025); },
   win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle')); }

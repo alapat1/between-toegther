@@ -1,6 +1,7 @@
 <script>
   import '../styles/onboard.css';
   import Peep from './Peep.svelte';
+  import MusicButton from './MusicButton.svelte';
   import { createRoom, joinRoom } from '../engine/room.js';
 
   export let userId;
@@ -38,7 +39,7 @@
 
 <div class="ob start">
   <div class="half a">
-    <div class="top"><span class="brand">between &amp; together</span><button class="plain" on:click={onHelp}>Help</button></div>
+    <div class="top"><span class="brand">between &amp; together</span><span class="acts"><MusicButton /><button class="plain" on:click={onHelp}>Help</button></span></div>
     <div class="body">
       <h1>Invite anyone</h1>
       <p>Get a link, send it, play together.</p>

@@ -1,11 +1,13 @@
 import '@fontsource/bagel-fat-one/latin-400.css';
 import '@fontsource-variable/figtree';
 import './styles/tokens.css';
+import { initMusic } from './engine/music.js';
 import App from './App.svelte';
 import { initErrorCatcher } from './engine/errlog.js';
 import { updateReady } from './engine/connection.js';
 
 initErrorCatcher();
+initMusic();
 
 const app = new App({
   target: document.getElementById('app')

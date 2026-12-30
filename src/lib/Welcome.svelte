@@ -2,12 +2,13 @@
   // First screen for someone arriving without an invite.
   import '../styles/onboard.css';
   import Peep from './Peep.svelte';
+  import MusicButton from './MusicButton.svelte';
   export let onDone;
   export let onHelp;
 </script>
 
 <div class="ob">
-  <div class="top"><span class="brand">between &amp; together</span><button class="plain" on:click={onHelp}>Help</button></div>
+  <div class="top"><span class="brand">between &amp; together</span><span class="acts"><MusicButton /><button class="plain" on:click={onHelp}>Help</button></span></div>
   <div class="body">
     <h1>Two phones. One silly game.</h1>
     <p>Send a link to anyone and play together, live. No sign-up.</p>

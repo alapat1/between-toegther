@@ -31,6 +31,14 @@ export const CHOICES = {
   c: [0, 1, 2, 3, 4, 5, 6]
 };
 
+// Starting points only: every hairstyle stays available to everyone.
+const HAIR_FOR = {
+  man: at(HEADS, ['short4', 'pomp', 'shaved3', 'flatTop', 'twists', 'noHair1', 'afro', 'cornrows', 'dreads2', 'turban']),
+  woman: at(HEADS, ['long', 'longCurly', 'bangs2', 'mediumBangs', 'bun2', 'buns', 'afro', 'cornrows', 'bantuKnots', 'hijab'])
+};
+/** All hair choices, the ones matching the chosen style first. */
+export const hairFor = (style) => { const first = HAIR_FOR[style] || []; return [...first, ...CHOICES.h.filter((h) => !first.includes(h))]; };
+
 // Moods a game can ask for -> the Open Peeps face that acts it.
 const MOODS = { think: 'suspicious', smug: 'cheeky', awe: 'awe', lol: 'smileLOL', love: 'lovingGrin1', big: 'smileBig', mad: 'angryWithFang', rage: 'rage', no: 'contempt', fear: 'concernedFear' };
 /** 'rest' is the player's own chosen face; anything else is a mood. */
@@ -39,13 +47,14 @@ export function poseFor(mood, a) {
   return a && a.kind === 'dc' ? FACES[a.parts.f] : 'smile';
 }
 
-export function randomParts() {
+export function randomParts(style = 'any') {
   const p = {};
   for (const k of KEYS) p[k] = CHOICES[k] ? CHOICES[k][rnd(CHOICES[k].length)] : rnd(SIZES[k]);
   // first impressions: start with a friendly face
   p.f = CHOICES.f[[0, 3][rnd(2)]];
   // facial hair and glasses are the exception, not the rule
-  if (Math.random() < 0.75) p.b = 0;
+  if (HAIR_FOR[style]) p.h = HAIR_FOR[style][rnd(HAIR_FOR[style].length)];
+  if (style === 'woman' || Math.random() < (style === 'man' ? 0.5 : 0.75)) p.b = 0;
   if (Math.random() < 0.7) p.a = 0;
   return p;
 }

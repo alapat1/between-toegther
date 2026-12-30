@@ -5,11 +5,12 @@
   // rematch (re-sends the same invite config) + back to lobby.
   import { onMount } from 'svelte';
   import WYRResult from '../games/wyr/WYRResult.svelte';
+  import TODResult from '../games/tod/TODResult.svelte';
   import { sfx } from '../engine/sound.js';
   import { summarizeGame } from '../engine/summary.js';
   import { shareCard } from '../engine/shareCard.js';
   import { toast } from '../engine/toast.js';
-  onMount(() => { if (game.game_type !== 'wyr') sfx('win'); });
+  onMount(() => { if (!['wyr', 'tod'].includes(game.game_type)) sfx('win'); });
   export let game;        // the FINAL game_sessions row (ended)
   export let userId;
   export let partnerId;
@@ -23,14 +24,8 @@
   $: s = game.state || {};
   $: type = game.game_type;
 
-  // --- per-game summary ---
-  $: pips = s.pips || [];
-  $: matches = pips.filter((p) => p === 'match').length;
-
   $: myScore = (s.scores || {})[userId] || 0;
   $: theirScore = (s.scores || {})[partnerId] || 0;
-  $: mySkips = (s.skips || {})[userId] || 0;
-  $: theirSkips = (s.skips || {})[partnerId] || 0;
 
   $: verdict =
     type === 'wyr' ? null
@@ -71,24 +66,17 @@
 
 {#if type === 'wyr'}
 <WYRResult {game} {userId} {partnerId} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
+{:else if type === 'tod'}
+<TODResult {game} {userId} {partnerId} {partnerName} {myAvatar} {partnerAvatar} {sharing} onShare={share} onRematch={rematch} {onDone} />
 {:else}
 <div class="recap">
   <p class="over-label">{TITLES[type] || type} · done</p>
 
-  {#if type === 'tod'}
-    <p class="headline">{s.totalRounds || '—'} rounds · {s.theme}</p>
-    <div class="score-row">
-      <div class="score-cell"><span class="num">{mySkips}</span><span class="who">skips — you</span></div>
-      <div class="score-cell"><span class="num">{theirSkips}</span><span class="who">skips — {partnerName}</span></div>
-    </div>
-    <p class="sub">{mySkips + theirSkips === 0 ? 'no mercy needed. respect.' : 'the skips know what they did.'}</p>
-  {:else}
     <p class="headline">{verdict}</p>
     <div class="score-row">
       <div class="score-cell" class:won={myScore >= theirScore}><span class="num">{myScore}</span><span class="who">you</span></div>
       <div class="score-cell" class:won={theirScore >= myScore}><span class="num">{theirScore}</span><span class="who">{partnerName}</span></div>
     </div>
-  {/if}
 
   <div class="actions">
     <button class="act share-btn" disabled={sharing} on:click={share}>{sharing ? 'making…' : 'share result'}</button>
@@ -110,10 +98,6 @@
   }
   .headline { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
   .sub { color: var(--text-soft); font-size: 14px; }
-  .pip-trace { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .pip { width: 10px; height: 10px; border-radius: 0; }
-  .pip.match { background: var(--accent-freesia); }
-  .pip.clash { background: var(--danger); }
   .score-row { display: flex; gap: 14px; }
   .score-cell {
     background: var(--surface); padding: 18px 28px; display: flex;

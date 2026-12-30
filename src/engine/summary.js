@@ -20,7 +20,7 @@ export function summarizeGame(game, userId, partnerId, partnerName = 'the other 
   if (type === 'tod') {
     const ms = (s.skips || {})[userId] || 0;
     const ts = (s.skips || {})[partnerId] || 0;
-    return { title, headline: `${s.totalRounds || ''} rounds · ${s.theme || ''}`.trim(), sub: ms + ts === 0 ? 'no mercy needed' : 'a few skips along the way', mine: `${ms} skips`, theirs: `${ts} skips`, finished };
+    return { title, headline: `${s.totalRounds || ''} rounds · ${s.theme || ''}`.trim(), sub: ms + ts === 0 ? 'no mercy needed' : 'a few skips along the way', mine: ms === 1 ? 'chickened out once' : ms ? `chickened out ${ms} times` : 'fearless', theirs: ts === 1 ? 'chickened out once' : ts ? `chickened out ${ts} times` : 'fearless', finished };
   }
   const my = (s.scores || {})[userId] || 0;
   const their = (s.scores || {})[partnerId] || 0;

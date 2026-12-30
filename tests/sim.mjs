@@ -193,10 +193,21 @@ for (const mode of ['self', 'dealer']) {
       }
     }
     assert.deepEqual(performers, [A, B, A, B], 'turn alternates every round');
+    assert.deepEqual(game(id).state.log.map((e) => [e.u, e.c, e.r]), [[A, 'truth', 'did'], [B, 'dare', 'did'], [A, 'truth', 'did'], [B, 'dare', 'did']], 'one log entry per round');
+    assert.deepEqual(tod.tally(game(id).state, B), { truths: 0, dares: 2, dodged: 0 });
     assert.equal(game(id).state.phase, 'end');
     assert.ok(game(id).ended_at);
   });
 }
+
+await test('Truth or Dare: chickening out and a "nope" are logged as dodges', async (room) => {
+  const { game: g0 } = await startGame(room, 'tod', 2, tod.initialState('casual', 2, A, B, 'self'));
+  const id = g0.id;
+  await tod.pickChoice(snap(id), 'truth', A); await Promise.all([tod.skip(snap(id), A), tod.skip(snap(id), A)]);
+  await tod.pickChoice(snap(id), 'dare', B); await tod.done(snap(id), B); await tod.judgeConfirm(snap(id), false);
+  assert.deepEqual(game(id).state.log.map((e) => e.r), ['skip', 'nope']);
+  assert.equal(tod.tally(game(id).state, A).dodged, 1); assert.equal(tod.tally(game(id).state, B).dodged, 1);
+});
 
 await test('Spin: spinner rotates, only judge awards a point, double taps safe, ends', async (room) => {
   const { game: g0 } = await startGame(room, 'spin', 3, spin.initialState(3, A));
