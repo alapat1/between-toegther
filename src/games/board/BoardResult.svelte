@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // The end of a match, in the world it was played in: a chalked tally, the toy's
   // podium, or the winner's name in lights on the roof.
   import '../../styles/stage.css';
@@ -31,7 +32,7 @@
     const t = setTimeout(() => fx?.play(kind), 350); return () => clearTimeout(t); });
 </script>
 
-<div class="stage-wrap board-wrap {kind}">
+<div class="stage-wrap board-wrap {kind}" use:browserBars>
   <div class="stage board result {kind}">
     {#if kind === 'ttt'}<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter></svg>{/if}
     <div class="final"><h2>{title}</h2><p class="after">{boxes ? 'Boxes won' : game.state.totalRounds === 1 && !draws ? 'One round, winner takes all' : `Rounds won${draws ? `, ${draws} drawn` : ''}`}</p></div>

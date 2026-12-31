@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // Shared stage for tic-tac-toe, connect 5 and dots and boxes: whose go it is,
   // sending moves, and ending rounds. How each one looks lives in its own board
   // component and stylesheet section.
@@ -106,7 +107,7 @@
   $: button = match.settled ? 'See the result' : 'Next round';
 </script>
 
-<div class="stage-wrap board-wrap {kind}">
+<div class="stage-wrap board-wrap {kind}" use:browserBars>
   <div class="stage board {kind}" class:over class:mine={myTurn} class:settled>
     <h2 class="say" role="status">{#key headline}<span>{headline}</span>{/key}</h2>
     <svelte:component this={BOARDS[kind]} {view} {me} {cast} {faces} {canMove} round={s.round} mode={s.mode} wins={match.won} total={s.totalRounds} onMove={move} />

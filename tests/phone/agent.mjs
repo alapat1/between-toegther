@@ -8,17 +8,18 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const AGENT = `<script>(() => { const id = Math.random().toString(36).slice(2);
   window.__errors = []; addEventListener('error', (e) => __errors.push(e.message)); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));
   const post = (u, b) => fetch(u, { method: 'POST', body: JSON.stringify(b) });
-  (async () => { for (;;) { try { const job = await (await post('/__next', { id })).json(); if (!job.js) continue; let out; try { out = { value: await (0, eval)(job.js) }; } catch (e) { out = { error: String(e) }; } await post('/__done', { n: job.n, ...out }); } catch { await new Promise((r) => setTimeout(r, 300)); } } })(); })();</script>`;
+  (async () => { for (;;) { try { const job = await (await post('/__next', { id })).json(); if (job.stop) return; if (!job.js) continue; let out; try { out = { value: await (0, eval)(job.js) }; } catch (e) { out = { error: String(e) }; } await post('/__done', { n: job.n, ...out }); } catch { await new Promise((r) => setTimeout(r, 300)); } } })(); })();</script>`;
 
 export function serve(root = 'dist', port = 4173) {
-  let n = 0, page = '', idle = null, queue = []; const open = new Map();
+  const gone = new Set(); let n = 0, page = '', idle = null, queue = []; const open = new Map();
   const send = (res, v) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(v)); };
   const pump = () => { if (idle && queue.length) { const r = idle; idle = null; send(r, queue.shift()); } };
   const body = async (req) => { let s = ''; for await (const c of req) s += c; return JSON.parse(s); };
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     if (path === '/__next') {
-      const { id } = await body(req); page = id; idle = res;
+      const { id } = await body(req); if (gone.has(id)) return send(res, { stop: true }); // a tab left behind
+      if (page && page !== id) { gone.add(page); } page = id; idle = res;
       const t = setTimeout(() => { if (idle === res) { idle = null; send(res, {}); } }, 10000);
       res.on('close', () => { clearTimeout(t); if (idle === res) idle = null; }); pump(); return;
     }

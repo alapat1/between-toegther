@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // Truth or dare as a theatre: one player is in the spotlight, the other deals
   // and judges. The two phones show different things on purpose. All of it
   // follows the saved game state, so a reload lands back in the same moment.
@@ -169,7 +170,7 @@
     : view === 'card' ? `${lead}. ${prompt}` : view === 'judge' ? verdictTitle : view === 'hotter' ? 'It is getting hotter' : `${iAmStar ? 'You' : partnerName}: ${word}`;
 </script>
 
-<div class="stage-wrap tod-wrap" style="background: {colour ? (truth ? '#7fdcff' : '#ff5b3a') : night}">
+<div class="stage-wrap tod-wrap" style="background: {colour ? (truth ? '#7fdcff' : '#ff5b3a') : night}" use:browserBars={colour ? (truth ? '#7fdcff' : '#ff5b3a') : night}>
   <div bind:this={stage} class="stage tod {view}" class:colour class:truth class:dare={!truth} class:mine={iAmStar} class:typed class:writing={writing && view === 'deal' && !iAmStar} class:yes={result?.r === 'did'} class:rays={result?.r === 'did' && result.c === 'truth'} style="--night: {night}">
     <div class="rays"></div><div class="beam"></div><div class="pool"></div><div class="sheet"></div>
 

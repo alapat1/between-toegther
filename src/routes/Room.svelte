@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../lib/browserBars.js';
   import { onMount, onDestroy } from 'svelte';
   import '../styles/onboard.css';
   import Lobby from '../lib/Lobby.svelte';
@@ -485,7 +486,7 @@
 {#if loading}
   <p class="status loading">Opening your space<span class="dots"></span></p>
 {:else if !room}
-  <div class="ob pink">
+  <div class="ob pink" use:browserBars>
     <div class="top"><span class="brand">between &amp; together</span>{#if joinState !== 'full' && joinState !== 'missing'}<button class="plain" on:click={backToStart}>Not now</button>{/if}</div>
     {#if joinState === 'prompt' || joinState === 'joining'}
       <div class="body"><h2>{inviter ? `${inviter.name} wants to play with you` : "You're invited to play"}</h2><p>Join once and you stay connected.</p></div>

@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // Tap faster than the other person for 30 seconds. The screen is the score:
   // your side at the bottom grows as you pull ahead. Both players' taps show up
   // live, where they land. The database keeps the count that matters.
@@ -198,7 +199,7 @@
   $: say = view === 'gate' ? (theyReady ? `${partnerName} is ready` : `Round ${s.round + 1} of ${s.totalRounds}`) : view === 'play' && (secs === 30 || secs === 10) ? (secs === 30 ? 'Go' : '10 seconds left') : view === 'time' ? `Time. You ${mine}, ${partnerName} ${theirs}` : '';
 </script>
 
-<div class="stage-wrap" style="background: linear-gradient({view === 'result' ? (won > 0 ? '#5fe8b0, #5fe8b0' : won < 0 ? '#ff8cc6, #ff8cc6' : '#ffc21f, #ffc21f') : `#ff8cc6 ${split}%, #5fe8b0 ${split}%`})">
+<div class="stage-wrap" style="background: linear-gradient({view === 'result' ? (won > 0 ? '#5fe8b0, #5fe8b0' : won < 0 ? '#ff8cc6, #ff8cc6' : '#ffc21f, #ffc21f') : `#ff8cc6 ${split}%, #5fe8b0 ${split}%`})" use:browserBars={view === 'result' && won > 0 ? '#5fe8b0' : view === 'result' && !won ? '#ffc21f' : '#ff8cc6'}>
   <div bind:this={stage} class="stage fs {view}" class:last class:lost={view === 'result' && won < 0} class:tie={view === 'result' && !won} style="--split: {split}; --left: {left === null ? 1 : Math.max(0, left / engine.ROUND_DURATION_MS)}">
     {#if view === 'result'}
       {#key past.length}
@@ -217,7 +218,7 @@
 
       {#if view === 'gate'}
         <div class="intro t"><h2>{theyReady ? `${partnerName} is ready` : `You vs ${partnerName}`}</h2><p>{s.totalRounds === 1 ? 'One round' : `${s.totalRounds} rounds`}, 30 seconds each. Most taps wins.</p></div>
-        <div class="intro m"><h2>Warm up</h2><p>Tap anywhere. Use as many fingers as you like.</p></div>
+        <div class="intro m"><h2>Warm up</h2><p>Tap anywhere. Two thumbs work best.</p></div>
       {:else}
         <div class="count t" class:long={theirs > 99}><span>{partnerName}</span><b>{theirs}</b></div>
         <div class="count m" class:long={mine > 99}><b>{mine}</b><span>You</span></div>

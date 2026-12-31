@@ -16,7 +16,7 @@
     ttt: { title: 'Tic-tac-toe', steps: ['Take turns to chalk a mark in an empty square.', 'Three in a row wins the round: across, down or corner to corner.', 'You take turns to start. Most rounds wins.'] },
     c5: { title: 'Connect 5', steps: ['Tap a column to drop your disc in. Hold and slide to aim first.', 'Five in a row wins the round: across, down or slanted.', 'You take turns to start. Most rounds wins.'] },
     dots: { title: 'Dots and boxes', steps: ['Take turns to draw a line between two dots.', 'Draw the fourth side of a box and you move in, then go again.', 'When every box is taken, whoever has the most wins the round.', 'Careful with the third side: it hands the box over.'] },
-    fs: { title: 'Finger smash', steps: ['Tap ready together. A 3, 2, 1 starts the round.', 'Tap anywhere, as fast as you can, for 30 seconds. Use as many fingers as you like.', 'Pull ahead and your side takes over the screen. You’ll see their taps land too.', 'Most taps wins the round. Most rounds wins the match, and total taps settle a tie.'] }
+    fs: { title: 'Finger smash', steps: ['Tap ready together. A 3, 2, 1 starts the round.', 'Tap anywhere, as fast as you can, for 30 seconds. Two thumbs work best.', 'Pull ahead and your side takes over the screen. You’ll see their taps land too.', 'Most taps wins the round. Most rounds wins the match, and total taps settle a tie.'] }
   };
   $: info = RULES[type] || RULES.wyr;
   $: extra = type === 'tod' ? (mode === 'dealer' ? 'In this game, you choose truth or dare for each other.' : 'In this game, you each choose your own.') : type === 'ttt' && mode === 'fade' ? 'Fading rules: you keep three marks. Your fourth rubs out your oldest, which goes faint first.' : '';

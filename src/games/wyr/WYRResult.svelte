@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // The end of a "would you rather" game: score, verdict, and one thing left to argue about.
   import { onMount } from 'svelte';
   import '../../styles/stage.css';
@@ -26,7 +27,7 @@
   $: close = matches * 2 >= n;
 </script>
 
-<div class="stage-wrap">
+<div class="stage-wrap" use:browserBars={'#ff8cc6'}>
   <div class="stage over">
     <div class="flood"></div>
     <p class="num" style="--digits: {`${matches}/${n}`.length}" aria-label="{matches} of {n} matched">{matches}/{n}</p>

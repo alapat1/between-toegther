@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // Would you rather, full screen. Everything shown is driven by the database
   // (moves + game.state); the choreography only decides WHEN to show it, so a
   // reload or a dropped connection lands on the right screen.
@@ -201,7 +202,7 @@
   $: say = phase === 'ask' ? `Round ${shown + 1} of ${total}` : phase === 'wait' ? (theirMove ? `${partnerName} has picked` : `${partnerName} is choosing`) : phase === 'match' ? `You matched. You both said ${prompt[picked === 'b' ? 1 : 0]}` : phase === 'clash' ? 'You clashed' : '';
 </script>
 
-<div class="stage-wrap">
+<div class="stage-wrap" use:browserBars={phase === 'match' ? '#ff8cc6' : '#ffc21f'}>
   <div class="stage {phase}" class:laugh class:shake class:fight={shake} style="--split: {split}; --fy: {fy}">
     {#each ['a', 'b'] as side, i}
       <button

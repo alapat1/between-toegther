@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from './browserBars.js';
   import '../styles/onboard.css';
   // First screen for a new player: a name, and a character they can restyle
   // right here or simply keep. Coming from an invite link, the person who
@@ -38,7 +39,7 @@
   }
 </script>
 
-<div class="ob pink">
+<div class="ob pink" use:browserBars>
   <div class="top"><span class="brand">between &amp; together</span><MusicButton /></div>
   <div class="body">
     <h2>{inviter ? `${inviter.name} wants to play with you` : code ? "You're invited to play" : 'What should we call you?'}</h2>

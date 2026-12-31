@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from './browserBars.js';
   import '../styles/onboard.css';
   import Peep from './Peep.svelte';
   import MusicButton from './MusicButton.svelte';
@@ -37,7 +38,7 @@
   }
 </script>
 
-<div class="ob start">
+<div class="ob start" use:browserBars>
   <div class="half a">
     <div class="top"><span class="brand">between &amp; together</span><span class="acts"><MusicButton /><button class="plain" on:click={onHelp}>Help</button></span></div>
     <div class="body">

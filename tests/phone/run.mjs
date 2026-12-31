@@ -135,7 +135,8 @@ await part('smash', async () => {
   const box = await inPage(`return [innerWidth, innerHeight];`); const start = Date.now(); let sent = 0; let took = false;
   const friend = (async () => { while (Date.now() - start < 26000) { await F.mouse.click(120 + Math.random() * 160, 560 + Math.random() * 160); await sleep(140); } })();
   while (Date.now() - start < 25500) {
-    const y = box[1] * 0.8; await p.mash([[box[0] * 0.25, y], [box[0] * 0.5, y + 20], [box[0] * 0.75, y]]); sent += kind === 'ios' ? 15 : 3;
+    const y = box[1] * 0.8; // three fingers together is a system gesture on an iPhone, so two there
+    await p.mash([[box[0] * 0.25, y], [box[0] * 0.75, y], ...(kind === 'ios' ? [] : [[box[0] * 0.5, y + 20]])]); sent += kind === 'ios' ? 10 : 3;
     if (!took && Date.now() - start > 6000) { took = true; await shot('smash-play'); }
     await sleep(60);
   }

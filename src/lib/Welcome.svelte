@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from './browserBars.js';
   // First screen for someone arriving without an invite.
   import '../styles/onboard.css';
   import Peep from './Peep.svelte';
@@ -7,7 +8,7 @@
   export let onHelp;
 </script>
 
-<div class="ob">
+<div class="ob" use:browserBars>
   <div class="top"><span class="brand">between &amp; together</span><span class="acts"><MusicButton /><button class="plain" on:click={onHelp}>Help</button></span></div>
   <div class="body">
     <h1>Two phones. One silly game.</h1>

@@ -1,4 +1,5 @@
 <script>
+  import { browserBars } from '../../lib/browserBars.js';
   // Curtain call: who was braver, and what each of them actually did.
   import { tick, onMount } from 'svelte';
   import '../../styles/stage.css';
@@ -39,7 +40,7 @@
 {#if ending}
 <TOD {game} {userId} {partnerId} {partnerName} {myAvatar} {partnerAvatar} finale={finish} />
 {:else}
-<div class="stage-wrap" style="background: #2b0d33">
+<div class="stage-wrap" style="background: #2b0d33" use:browserBars>
   <div class="stage tod over">
     <div class="beam"></div><div class="pool"></div>
     <h2 class="title">{headline}</h2>
