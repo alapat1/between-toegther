@@ -80,7 +80,7 @@ await part('join', async () => {
   await F.goto(URL0); await F.click('.ledge'); await F.fill('.field', 'Friend'); await F.click('.ledge'); await F.click('text=Get my link'); await F.click('text=Copy link');
   const link = await F.evaluate(() => navigator.clipboard.readText());
   await p.open(link); await has('.field, .ledge'); await sleep(1500); await shot('invite-link');
-  await inPage(`window.__errors = []; addEventListener('error', (e) => __errors.push(e.message)); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason))); return 1;`);
+  await inPage(`if (window.__errors) return 1; window.__errors = []; addEventListener('error', (e) => __errors.push(e.message)); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason))); return 1;`);
   if (!(await inPage(`return !!find('.field');`))) await tap('.ledge');
   await tap('.field'); await sleep(1500); await p.type('Phone'); await sleep(900); await shot('typing-name');
   const typed = await inPage(`return find('.field').value;`); log('typed', q(typed)); if (typed !== 'Phone') throw new Error(`the field says ${q(typed)}`);

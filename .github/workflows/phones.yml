@@ -26,11 +26,11 @@ jobs:
           LINE=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]( Pro)? \(' | tail -1)
           UDID=$(echo "$LINE" | grep -oE '[0-9A-F-]{36}')
           echo "UDID=$UDID" >> $GITHUB_ENV; echo "DEVICE=$(echo $LINE | sed 's/ (.*//')" >> $GITHUB_ENV
+          echo "IOS=$(xcrun simctl list devices available | awk -v u="$UDID" '/^--/{v=$3} index($0,u){print v}')" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
       - name: Play
         run: |
-          npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 &
           appium --log-level warn > appium.log 2>&1 &
           for i in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 3; done
           node tests/phone/run.mjs ios out
