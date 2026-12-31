@@ -32,9 +32,10 @@ jobs:
         run: |
           npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 &
           appium --log-level warn > appium.log 2>&1 &
-          sleep 8; node tests/phone/run.mjs ios out
+          for i in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 3; done
+          node tests/phone/run.mjs ios out
       - if: always()
-        run: cd out 2>/dev/null && for f in *.png; do sips -Z 1100 "$f" >/dev/null; done; cp ../appium.log . || true
+        run: node tests/phone/sheet.mjs out; tail -40 appium.log || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: iphone, path: out }
@@ -64,6 +65,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 & sleep 4; node tests/phone/run.mjs android out
+      - if: always()
+        run: node tests/phone/sheet.mjs out
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: android, path: out }
