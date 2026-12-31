@@ -25,6 +25,8 @@ export async function android() {
   const { chromium } = await import('playwright');
   const adb = (...a) => run('adb', a);
   await adb('shell', "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-notifications' > /data/local/tmp/chrome-command-line");
+  // a busy emulator says "Pixel Launcher isn't responding" over the page
+  await adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
   await adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
   await adb('shell', 'pm', 'grant', 'com.android.chrome', 'android.permission.POST_NOTIFICATIONS').catch(() => {});
   await adb('reverse', 'tcp:4173', 'tcp:4173');
