@@ -15,7 +15,7 @@
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px)); /* every main button is at the bottom */
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -23,19 +23,19 @@
     width: min(92vw, 420px);
     pointer-events: none;
   }
-  .toast {
+  .toast { border-radius: var(--radius);
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 16px;
     padding: 12px 16px;
-    box-shadow: 5px 6px 0 0 #000;
+    box-shadow: 0 4px 0 0 #00000059;
     animation: toast-in 0.25s cubic-bezier(0.2, 1.1, 0.3, 1);
   }
-  .toast.error { border-left: 3px solid var(--accent-fruit-dove); }
+  .toast.error { border-left: 3px solid var(--danger); }
   .toast.success { border-left: 3px solid var(--accent-summer-green); }
   @keyframes toast-in {
-    from { transform: translateY(12px); opacity: 0; }
+    from { transform: translateY(-12px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
 </style>

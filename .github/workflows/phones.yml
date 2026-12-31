@@ -1,0 +1,79 @@
+# Plays the games on a real iPhone system (Simulator, Safari) and a real Android
+# one (emulator, Chrome). Free on public repositories. Screenshots and a log are
+# attached to each run.
+name: Phones
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tests/phone/**', '.github/workflows/phones.yml']
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    name: iphone-${{ matrix.ios }}
+    strategy: { fail-fast: false, matrix: { ios: [18, 26] } } # Safari looks quite different in each
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright webdriverio@9 && npx playwright install chromium-headless-shell
+      - run: npm i -g appium@2 && appium driver install xcuitest@9
+      - name: Start an iPhone
+        run: |
+          xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          found = []
+          for name, phones in json.load(sys.stdin)['devices'].items():
+              if '.iOS-${{ matrix.ios }}-' not in name: continue
+              ios = name.split('iOS-')[1].replace('-', '.')
+              found += [([int(n) for n in ios.split('.')], d['name'] in ('iPhone 16', 'iPhone 17'), d['name'], d['udid'], ios) for d in phones if d['name'].startswith('iPhone')]
+          v, _, name, udid, ios = max(found)
+          print('UDID=' + udid); print('DEVICE=' + name); print('IOS=' + ios)" | tee -a $GITHUB_ENV > phone.env
+          cat phone.env; UDID=$(sed -n 's/^UDID=//p' phone.env)
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+      - name: Play
+        run: |
+          appium --log-level warn > appium.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 3; done
+          node tests/phone/run.mjs ios out
+      - if: always()
+        run: node tests/phone/sheet.mjs out; tail -40 appium.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "iphone-${{ matrix.ios }}", path: out }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium-headless-shell
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 & sleep 4; node tests/phone/run.mjs android out
+      - if: always()
+        run: node tests/phone/sheet.mjs out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: out }

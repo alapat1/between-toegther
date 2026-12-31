@@ -7,6 +7,7 @@
   export let onAccent = 'var(--on-accent-orange-pop)';
   export let disabled = false;
 
+  import { sfx } from '../engine/sound.js';
   let pressed = false;
 </script>
 
@@ -19,35 +20,18 @@
   on:pointerup={() => (pressed = false)}
   on:pointerleave={() => (pressed = false)}
   on:click
+  on:click={() => sfx('tap')}
 >
   <slot />
 </button>
 
 <style>
   .plate {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--on-accent);
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius);
-    padding: 14px 22px;
-    cursor: pointer;
-    box-shadow: var(--plate-shadow-x) var(--plate-shadow-y) 0 0 #000;
-    transform: translate(0, 0);
-    transition: transform 90ms ease, box-shadow 90ms ease;
+    font: 400 20px/1.2 var(--font-display); color: var(--on-accent); background: var(--accent);
+    border: 0; border-radius: var(--radius); min-height: 54px; padding: 14px 22px; cursor: pointer;
+    box-shadow: 0 var(--plate-shadow-y) 0 0 #00000059;
+    transition: translate 90ms ease-out, box-shadow 90ms ease-out;
   }
-
-  .plate.pressed {
-    transform: translate(var(--plate-shadow-x), var(--plate-shadow-y));
-    box-shadow: 0 0 0 0 #000;
-  }
-
-  .plate:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  .plate.pressed { translate: 0 var(--plate-press-travel); box-shadow: 0 0 0 0 #0000; }
+  .plate:disabled { opacity: 0.45; cursor: not-allowed; }
 </style>

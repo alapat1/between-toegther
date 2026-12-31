@@ -93,18 +93,18 @@
 <style>
   .boards-screen { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .tabs { display: flex; gap: 8px; }
-  .tab { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; padding: 8px 14px; cursor: pointer; }
+  .tab { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; padding: 8px 14px; cursor: pointer; }
   .tab.on { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
   .board-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .board-chip { background: var(--surface-2); border: none; color: var(--text); font-family: var(--font-body); font-size: 12px; padding: 6px 12px; cursor: pointer; }
+  .board-chip { background: var(--surface-2); border: none; color: var(--text); font-family: var(--font-body); font-size: 14px; padding: 6px 12px; cursor: pointer; }
   .board-chip.on { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
   .status { color: var(--text-soft); font-family: var(--font-body); font-size: 14px; }
   .empty { background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
-  .empty-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .empty-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
   .empty-sub { color: var(--text-soft); font-size: 13px; line-height: 1.5; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .item { background: var(--surface); }
   .poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
-  .poster.placeholder { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; font-family: var(--font-body); font-size: 11px; color: var(--text-soft); }
-  .item-title { font-family: var(--font-body); font-size: 11px; padding: 6px 8px; }
+  .poster.placeholder { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; font-family: var(--font-body); font-size: 14px; color: var(--text-soft); }
+  .item-title { font-family: var(--font-body); font-size: 14px; padding: 6px 8px; }
 </style>

@@ -94,15 +94,15 @@
 
 <style>
   .quiz { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .skip { align-self: flex-end; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; cursor: pointer; }
-  .q { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .skip { align-self: flex-end; background: none; border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; cursor: pointer; }
+  .q { font-family: var(--font-display); font-size: 20px; font-weight: 400; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
   .text-input {
     background: var(--surface); border: none; color: var(--text);
     font-family: var(--font-body); font-size: 15px; padding: 14px;
   }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { background: var(--surface); color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; border: none; }
+  .chip { background: var(--surface); color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; padding: 6px 10px; border: none; }
   .chip.toggle { cursor: pointer; }
   .chip.toggle.on { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
 </style>

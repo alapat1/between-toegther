@@ -63,12 +63,12 @@
 <style>
   .mood-screen { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .slider-row { display: flex; align-items: center; gap: 10px; }
-  .label { font-family: var(--font-mono); font-size: 11px; color: var(--text-soft); flex: 1; }
-  .readout { font-family: var(--font-mono); font-size: 12px; min-width: 80px; text-align: right; }
+  .label { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); flex: 1; }
+  .readout { font-family: var(--font-mono); font-size: 14px; min-width: 80px; text-align: right; }
   .roll-btn {
     align-self: flex-start; background: var(--accent-freesia); color: var(--on-accent-freesia);
-    border: none; font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    padding: 12px 24px; cursor: pointer; box-shadow: 5px 6px 0 0 #000;
+    border: none; font-family: var(--font-display); font-weight: 400; 
+    padding: 12px 24px; cursor: pointer; box-shadow: 0 4px 0 0 #00000059;
   }
   .status { color: var(--text-soft); font-family: var(--font-body); font-size: 14px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

@@ -196,9 +196,9 @@
 <style>
   .deck-screen { padding: 24px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
   .chip-row { display: flex; gap: 8px; flex-wrap: wrap; align-self: flex-start; }
-  .chip { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; cursor: pointer; }
+  .chip { background: var(--surface); border: none; color: var(--text-soft); font-family: var(--font-mono); font-size: 14px; padding: 6px 10px; cursor: pointer; }
   .chip.on { background: var(--accent-blue-atoll); color: var(--on-accent-blue-atoll); }
-  .match-flash { font-family: var(--font-display); font-weight: 700; color: var(--accent-summer-green); font-size: 14px; }
+  .match-flash { font-family: var(--font-display); font-weight: 400; color: var(--accent-summer-green); font-size: 20px; }
   .status { color: var(--text-soft); font-family: var(--font-body); font-size: 14px; }
   .stack { position: relative; width: 100%; max-width: 280px; touch-action: pan-y; cursor: grab; user-select: none; }
   .poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; pointer-events: none; }
@@ -207,26 +207,26 @@
     justify-content: center; text-align: center; padding: 20px; font-family: var(--font-body); font-size: 16px;
   }
   .overlay { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); padding: 10px 14px; pointer-events: none; }
-  .deck-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
-  .deck-sub { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--text-soft); }
+  .deck-title { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+  .deck-sub { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); }
   .lean {
-    position: absolute; top: 16px; font-family: var(--font-display); font-weight: 800;
-    text-transform: uppercase; font-size: 18px; padding: 6px 12px; pointer-events: none;
+    position: absolute; top: 16px; font-family: var(--font-display); font-weight: 400;
+    font-size: 20px; padding: 6px 12px; pointer-events: none;
   }
   .like-lean { left: 12px; background: var(--accent-summer-green); color: var(--on-accent-summer-green); transform: rotate(-8deg); }
   .pass-lean { right: 12px; background: var(--surface-2); color: var(--text); transform: rotate(8deg); }
   .row { display: flex; gap: 16px; }
   .swipe-btn {
-    font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
-    border: none; padding: 14px 32px; cursor: pointer; box-shadow: 5px 6px 0 0 #000;
+    font-family: var(--font-display); font-weight: 400; 
+    border: none; padding: 14px 32px; cursor: pointer; box-shadow: 0 4px 0 0 #00000059;
   }
   .swipe-btn:disabled { opacity: 0.6; }
   .swipe-btn.pass { background: var(--surface-2); color: var(--text); }
   .swipe-btn.like { background: var(--accent-fruit-dove); color: var(--on-accent-fruit-dove); }
   .undo-pill {
     background: var(--surface-2); border: none; color: var(--text);
-    font-family: var(--font-mono); font-size: 11px; padding: 10px 16px;
-    cursor: pointer; box-shadow: 4px 5px 0 0 #000;
+    font-family: var(--font-mono); font-size: 14px; padding: 10px 16px;
+    cursor: pointer; box-shadow: 0 4px 0 0 #00000059;
   }
-  .attribution { font-family: var(--font-mono); font-size: 10px; color: var(--text-soft); margin-top: 8px; }
+  .attribution { font-family: var(--font-mono); font-size: 14px; color: var(--text-soft); margin-top: 8px; }
 </style>

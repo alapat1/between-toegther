@@ -1,0 +1,26 @@
+/* Everything before the first game: one colour field, one big line, one dark
+   bar to press. Same colours, type and button as the game itself. */
+.ob { --ink: #15110d; min-height: 100dvh; display: flex; flex-direction: column; background: #ffc21f; color: var(--ink); overflow: hidden; position: relative; }
+.ob.pink { background: #ff8cc6; }
+.ob h1, .ob h2 { font: 400 clamp(36px, 11.5vw, 54px)/0.98 var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.ob p { font-size: 18px; font-weight: 500; line-height: 1.4; margin: 0; text-wrap: pretty; }
+.ob .brand { font-weight: 700; font-size: 16px; }
+.ob .top { padding: max(20px, env(safe-area-inset-top)) 22px 0; display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.ob .body { padding: 14px 22px 0; display: flex; flex-direction: column; gap: 14px; }
+.ob .plain { background: none; border: 0; color: inherit; font: 700 16px var(--font-body); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 0; cursor: pointer; align-self: flex-start; }
+.ob .field { width: 100%; min-width: 0; background: #fff; color: var(--ink); border: 0; border-radius: 18px; padding: 16px 18px; font: 600 19px var(--font-body); }
+.ob .field::placeholder { color: #6b6675; }
+.ob .ledge { flex: none; position: relative; z-index: 1; width: 100%; min-height: calc(82px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px); background: var(--ink); color: #fff; border: 0; font: 400 clamp(24px, 7vw, 29px)/1.1 var(--font-display); cursor: pointer; overflow-wrap: anywhere; }
+.ob .ledge:active:enabled { color: #ffc21f; }
+.ob .ledge:disabled { color: #b9b3a8; }
+.ob :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ob .ledge:focus-visible { outline: 4px solid #fff; outline-offset: -9px; border-radius: 18px; }
+.ob .error { font-weight: 700; }
+.ob .cast { flex: 1; min-height: 190px; display: flex; justify-content: center; align-items: flex-end; margin-top: 12px; }
+.ob .cast > div { flex: 0 1 min(52vw, 250px); aspect-ratio: 1; min-width: 0; translate: 0 5%; animation: ob-pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.ob .cast > div + div { margin-left: -5%; animation-delay: 0.16s; }
+.ob .cast img { width: 100%; height: 100%; display: block; }
+.ob .cast > div + div img { scale: -1 1; }
+@keyframes ob-pop { from { translate: 0 100%; } }
+.ob .acts { display: flex; align-items: center; gap: 10px; }
+@media (max-height: 680px) { .ob .cast { min-height: 140px; margin-top: 0; } .ob .cast > div { flex-basis: 42vw; } }

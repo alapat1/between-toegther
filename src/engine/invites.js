@@ -4,11 +4,13 @@
 // both partners propose at once, the second insert fails and the sender
 // just picks up the first invite as an incoming one instead of racing.
 import { sb } from './supabase.js';
+import { isRetired } from './session.js';
+import { catchUpOnSubscribe } from './connection.js';
 
-// Invites go stale fast — a 3-day-old "want to play?" greeting someone at
-// login is worse than none. Expired pendings also block the partial unique
+// An invite sent while they're away should still be there when they open the
+// app later that day, but not days later. Expired pendings also block the partial unique
 // index (one pending per room), so they must be cleared, not just hidden.
-export const INVITE_TTL_MS = 15 * 60 * 1000;
+export const INVITE_TTL_MS = 12 * 60 * 60 * 1000;
 
 function isExpired(invite) {
   return Date.now() - new Date(invite.created_at).getTime() > INVITE_TTL_MS;
@@ -62,7 +64,7 @@ export async function fetchActiveInvite(roomId) {
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (data && isExpired(data)) {
+  if (data && (isExpired(data) || isRetired(data.game_type))) {
     await expireInvite(data.id);
     return null;
   }
@@ -81,7 +83,7 @@ export function subscribeToInvites(roomId, onChange) {
     channel = sb
       .channel(`game_invites:${roomId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_invites', filter: `room_id=eq.${roomId}` }, onChange)
-      .subscribe();
+      .subscribe(catchUpOnSubscribe(onChange));
   }
 
   function teardownAndResubscribe() {
