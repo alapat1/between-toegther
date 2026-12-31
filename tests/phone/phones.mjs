@@ -17,6 +17,7 @@ async function calibrate(p) {
     const hit = await p.eval('window.__hit');
     if (hit) { p.off = [180 - hit[0], 400 - hit[1]]; return; }
   }
+  await p.shot(`${process.env.OUT || '.'}/stuck.png`).catch(() => {});
   throw new Error('the page never felt a touch');
 }
 
@@ -25,9 +26,19 @@ export async function android() {
   const adb = (...a) => run('adb', a);
   await adb('shell', "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-notifications' > /data/local/tmp/chrome-command-line");
   await adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
+  await adb('shell', 'pm', 'grant', 'com.android.chrome', 'android.permission.POST_NOTIFICATIONS').catch(() => {});
   await adb('reverse', 'tcp:4173', 'tcp:4173');
   await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-d', 'http://localhost:4173/robots.txt');
   await sleep(12000);
+  // Chrome's welcome screens sit on top of the page until they're answered
+  for (let i = 0; i < 8; i++) {
+    const { stdout: xml } = await adb('exec-out', 'uiautomator', 'dump', '/dev/tty').catch(() => ({ stdout: '' }));
+    const node = [...xml.matchAll(/<node [^>]*>/g)].map((m) => m[0]).find((n) => /text="(Use without an account|Stay signed out|No thanks|No, thanks|Skip|Not now|Got it|Accept (&amp;|&) continue|Don.t allow|Wait|Dismiss|OK)"/i.test(n));
+    if (!node) { if (xml.includes('localhost:4173') || i > 4) break; await sleep(2500); continue; }
+    const [x1, y1, x2, y2] = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+    console.log('closing:', node.match(/text="([^"]*)"/)[1]);
+    await adb('shell', 'input', 'tap', String((x1 + x2) >> 1), String((y1 + y2) >> 1)); await sleep(3000);
+  }
   await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
   const b = await chromium.connectOverCDP('http://127.0.0.1:9222');
   const page = b.contexts()[0].pages().find((q) => q.url().includes('4173')) || b.contexts()[0].pages()[0];

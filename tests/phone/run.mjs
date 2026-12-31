@@ -6,7 +6,7 @@ import * as phones from './phones.mjs';
 import { RULES, edgeAt } from '../../src/games/board/rules.js';
 const { sleep } = phones;
 const [, , kind = 'desk', out = 'phone-out'] = process.argv;
-mkdirSync(out, { recursive: true });
+mkdirSync(out, { recursive: true }); process.env.OUT = out;
 const URL0 = 'http://localhost:4173/';
 const t0 = Date.now(); const lines = []; let failed = 0; let shots = 0;
 const log = (...a) => { const l = `${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s  ${a.join(' ')}`; lines.push(l); console.log(l); };
