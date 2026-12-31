@@ -13,13 +13,16 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Finds where the page sits on the screen by touching it and asking the page. */
 async function calibrate(p) {
   await p.eval(`document.documentElement.innerHTML = '<body style="height:100vh;margin:0;background:#fff"></body>'; window.__hit = null; window.addEventListener('pointerdown', (e) => { window.__hit = [e.clientX, e.clientY]; }, true); 1`);
-  for (let i = 0; i < 6; i++) {
-    await p.touch(180, 400); await sleep(700);
-    const hit = await p.eval('window.__hit');
-    if (hit) { p.off = [180 - hit[0], 400 - hit[1]]; p.tall = await p.eval('innerHeight'); return; }
+  // the browser's bar can still be settling, so measure until it holds still
+  let same = 0;
+  for (let i = 0; i < 20; i++) {
+    await p.eval('window.__hit = null; 1'); await p.touch(180, 400); await sleep(900);
+    const hit = await p.eval('window.__hit'); if (!hit) continue;
+    const off = [180 - hit[0], 400 - hit[1]]; same = String(off) === String(p.off) ? same + 1 : 0; p.off = off;
+    if (same === 3) { p.tall = await p.eval('innerHeight'); return; }
   }
   await p.shot(`${process.env.OUT || '.'}/stuck.png`).catch(() => {});
-  throw new Error('the page never felt a touch');
+  throw new Error('the page never held still under a touch');
 }
 
 export async function android() {
