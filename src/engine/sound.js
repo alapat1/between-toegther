@@ -20,16 +20,6 @@ function audio() {
   return ctx;
 }
 
-// iPhones 'interrupt' sound after a call or a trip to another app, and only a
-// touch may bring it back. One request at a time, and never from a timer.
-let waking = 0;
-function wake() {
-  if (!ctx || ctx.state !== 'interrupted' || Date.now() - waking < 2000) return;
-  waking = Date.now();
-  ctx.resume().catch(() => {});
-}
-if (import.meta.env.VITE_WAKE && typeof window !== 'undefined') window.addEventListener('click', () => setTimeout(wake, 0), true);
-
 function tone(freq, start, dur, type = 'sine', vol = 0.06, to = 0) {
   const c = audio();
   if (!c) return;

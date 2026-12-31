@@ -1,5 +1,4 @@
 <script>
-  import { covers } from './browserBars.js';
   // A game invite, over whatever screen you're on. Received: their character
   // asks, you play or pass. Sent: a quiet strip while you wait.
   import { onMount } from 'svelte';
@@ -29,7 +28,7 @@
   });
 </script>
 
-{#if !mine}<div class="dim" use:covers></div>{/if}
+{#if !mine}<div class="dim"></div>{/if}
 <section class="sheet" class:mine style="--c: {COLORS[invite.game_type]}" role={mine ? 'status' : 'dialog'} aria-label="game invite">
   <div class="peep"><Peep avatar={partner.avatar} id={partner.id} face={mine ? 'think' : 'big'} /></div>
   {#if mine}

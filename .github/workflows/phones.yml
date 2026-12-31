@@ -11,9 +11,8 @@ permissions:
 
 jobs:
   iphone:
-    name: wake${{ matrix.wake }}-${{ matrix.ios }}
-    strategy: { fail-fast: false, matrix: { ios: [18, 26], wake: ['', '1'] } } # Safari looks quite different in each
-    env: { VITE_WAKE: "${{ matrix.wake }}", ONLY: 'ttt,c5,wyr' }
+    name: iphone-${{ matrix.ios }}
+    strategy: { fail-fast: false, matrix: { ios: [18, 26] } } # Safari looks quite different in each
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -46,5 +45,35 @@ jobs:
         run: node tests/phone/sheet.mjs out; tail -40 appium.log || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "w${{ matrix.wake }}-${{ matrix.ios }}", path: out }
+        with: { name: "iphone-${{ matrix.ios }}", path: out }
 
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium-headless-shell
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 & sleep 4; node tests/phone/run.mjs android out
+      - if: always()
+        run: node tests/phone/sheet.mjs out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: out }
