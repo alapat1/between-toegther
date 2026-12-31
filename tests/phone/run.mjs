@@ -42,6 +42,13 @@ const tapAt = async (x, y) => {
   const h = await p.eval(`(() => { if (!window.__felt) { window.__felt = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => { __felt.push(t + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + String(e.target.className?.baseVal ?? e.target.className).slice(0, 30) + ' @' + (Date.now() % 1000000)); if (__felt.length > 12) __felt.shift(); }, true); } return innerHeight; })()`);
   aimed.push(`${Math.round(x)},${Math.round(y)} h${h} @${Date.now() % 1000000}`); if (aimed.length > 5) aimed.shift();
   await p.touch(x + p.off[0], y + p.off[1] - (kind === 'android' ? h - p.tall : 0));
+  // The emulator's Chrome now and then reports every touch 24px below where it
+  // draws the page. No site can fix that, so note it and aim higher from then on.
+  if (kind === 'android') {
+    const at = await p.eval(`(window.__felt || []).filter((f) => f.startsWith('pointerdown')).pop()`).catch(() => null);
+    const dy = at ? +at.match(/,(-?\d+)/)[1] - Math.round(y) : 0;
+    if (at && Math.abs(dy) > 4 && Math.abs(dy) < 60 && Math.abs(+at.match(/ (\d+),/)[1] - Math.round(x)) < 3) { p.off[1] -= dy; log(`NOTE Chrome reports touches ${dy}px off, correcting`); }
+  }
 };
 
 // --- the friend, in an ordinary browser ---
