@@ -86,7 +86,7 @@ export async function ios() {
   console.log('Safari is under control');
   const soon = (what, f) => Promise.race([f(), sleep(60000).then(() => { throw new Error(`${what} took over a minute`); })]);
   const p = {
-    name: 'ios', errors: [], off: [0, 0], shot, eval: (js) => site.eval(js),
+    name: 'ios', said: site.said, errors: [], off: [0, 0], shot, eval: (js) => site.eval(js),
     open: (u) => visit(site, () => run('xcrun', ['simctl', 'openurl', udid, u])),
     touch: (x, y) => soon('a touch', () => d.execute('mobile: tap', { x, y })),
     type: (t) => soon('typing', () => d.performActions([{ type: 'key', id: 'keys', actions: [...t].flatMap((value) => [{ type: 'keyDown', value }, { type: 'keyUp', value }]) }])),
@@ -109,7 +109,7 @@ export async function desk() {
   const site = process.env.AGENT ? (await import('./agent.mjs')).serve() : null;
   await page.goto(site ? 'http://localhost:4173/blank' : 'http://localhost:4173/robots.txt');
   const p = {
-    name: 'desk', errors, off: [0, 0], eval: (js) => (site ? site.eval(js) : page.evaluate(js)), open: (u) => (site ? visit(site, () => page.goto(u)) : page.goto(u)), touch: (x, y) => page.touchscreen.tap(x, y), type: (t) => page.keyboard.type(t), hideKeys: async () => {},
+    name: 'desk', said: site?.said, errors, off: [0, 0], eval: (js) => (site ? site.eval(js) : page.evaluate(js)), open: (u) => (site ? visit(site, () => page.goto(u)) : page.goto(u)), touch: (x, y) => page.touchscreen.tap(x, y), type: (t) => page.keyboard.type(t), hideKeys: async () => {},
     async mash(points) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points.map(([x, y], id) => ({ x, y, id })) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); },
     shot: (file) => page.screenshot({ path: file }), background: async () => {}, about: () => 'desktop Chromium', close: () => b.close()
   };

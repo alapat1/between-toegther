@@ -1,4 +1,5 @@
 <script>
+  import { covers } from './browserBars.js';
   // First-time rules card for each game (and reopenable from the menu).
   import PlateButton from './PlateButton.svelte';
   export let type;      // the game's id, see RULES
@@ -24,7 +25,7 @@
 
 <svelte:window on:keydown={(e) => e.key === 'Escape' && onClose()} />
 
-<div class="howto" role="dialog" aria-modal="true" aria-label={'how to play ' + info.title}>
+<div class="howto" use:covers role="dialog" aria-modal="true" aria-label={'how to play ' + info.title}>
   <div class="card">
     <p class="kicker">How to play</p>
     <h2>{info.title}</h2>

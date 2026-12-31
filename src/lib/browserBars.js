@@ -10,23 +10,29 @@ function paint() {
   document.documentElement.style.backgroundColor = document.body.style.backgroundColor = stack.length ? colour : '';
 }
 
+// Safari on iOS 26 colours its bars from whatever sits behind them, but only looks
+// again when that changes. If it looked while a sheet was still up, it keeps the
+// sheet's colour: so once things are still, nudge the screen to be looked at again.
+let timer = null;
+function nudge() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const node = stack[stack.length - 1]?.node;
+    if (!node || window.scrollY || getComputedStyle(node).position !== 'fixed') return;
+    node.style.position = 'absolute';
+    setTimeout(() => { node.style.position = ''; }, 60);
+  }, 450);
+}
+
+/** For sheets and cards that cover a screen: use:covers */
+export function covers() { return { destroy: nudge }; }
+
 export function browserBars(node, given) {
-  const me = { colour: HOME };
+  const me = { node, colour: HOME };
   const read = () => { me.colour = given || getComputedStyle(node).backgroundColor; paint(); };
-  stack.push(me); read();
-  // Safari on iOS 26 looks at what sits behind its bars, but only when that
-  // changes. Our first look can be while a sheet is still sliding away, so nudge
-  // it once things are still.
-  let t = null;
-  if (getComputedStyle(node).position === 'fixed') {
-    t = setTimeout(() => {
-      if (window.scrollY) return;
-      node.style.position = 'absolute';
-      requestAnimationFrame(() => requestAnimationFrame(() => { node.style.position = ''; }));
-    }, 500);
-  }
+  stack.push(me); read(); nudge();
   return {
     update(next) { given = next; read(); },
-    destroy() { clearTimeout(t); stack.splice(stack.indexOf(me), 1); paint(); }
+    destroy() { stack.splice(stack.indexOf(me), 1); paint(); }
   };
 }
