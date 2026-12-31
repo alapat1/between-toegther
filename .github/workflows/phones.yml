@@ -10,37 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  iphone:
-    runs-on: macos-15
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci && npm run build
-      - run: npm i --no-save playwright webdriverio@9 && npx playwright install chromium-headless-shell
-      - run: npm i -g appium@2 && appium driver install xcuitest@9
-      - name: Start an iPhone
-        run: |
-          xcrun simctl list devices available | grep iPhone
-          LINE=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]( Pro)? \(' | tail -1)
-          UDID=$(echo "$LINE" | grep -oE '[0-9A-F-]{36}')
-          echo "UDID=$UDID" >> $GITHUB_ENV; echo "DEVICE=$(echo $LINE | sed 's/ (.*//')" >> $GITHUB_ENV
-          echo "IOS=$(xcrun simctl list devices available | awk -v u="$UDID" '/^--/{v=$3} index($0,u){print v}')" >> $GITHUB_ENV
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
-      - name: Play
-        run: |
-          appium --log-level warn > appium.log 2>&1 &
-          for i in $(seq 60); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 3; done
-          node tests/phone/run.mjs ios out
-      - if: always()
-        run: node tests/phone/sheet.mjs out; tail -40 appium.log || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: iphone, path: out }
-
   android:
+    name: try-${{ matrix.try }}
+    strategy: { fail-fast: false, matrix: { try: [1, 2, 3, 4, 5, 6] } }
+    env: { ONLY: 'dots,wyr' }
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -69,4 +42,4 @@ jobs:
         run: node tests/phone/sheet.mjs out
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: android, path: out }
+        with: { name: "try-${{ matrix.try }}", path: out }

@@ -36,7 +36,12 @@ async function tap(sel, text, ms) {
   await tapAt(at[0], at[1]);
 }
 // Chrome's address bar slides away as a page scrolls, and the page moves up with it
-const tapAt = async (x, y) => p.touch(x + p.off[0], y + p.off[1] - (kind === 'android' ? (await p.eval('innerHeight')) - p.tall : 0));
+const aimed = [];
+const tapAt = async (x, y) => {
+  const h = await p.eval(`(() => { if (!window.__felt) { window.__felt = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => { __felt.push(t + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + String(e.target.className?.baseVal ?? e.target.className).slice(0, 30) + ' @' + (Date.now() % 1000000)); if (__felt.length > 12) __felt.shift(); }, true); } return innerHeight; })()`);
+  aimed.push(`${Math.round(x)},${Math.round(y)} h${h} @${Date.now() % 1000000}`); if (aimed.length > 5) aimed.shift();
+  await p.touch(x + p.off[0], y + p.off[1] - (kind === 'android' ? h - p.tall : 0));
+};
 
 // --- the friend, in an ordinary browser ---
 const b = await chromium.launch(process.env.HTTPS_PROXY && kind === 'desk' ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {});
@@ -50,7 +55,7 @@ async function part(name, fn) {
   if (only && name !== 'join' && !only.includes(name)) return;
   log('--', name);
   try { await fn(); log('OK', name); } catch (e) {
-    failed++; log('FAIL', name, '-', e.message.split('\n')[0]); await shot(`FAIL-${name}`); await F.screenshot({ path: `${out}/FAIL-${name}-friend.png` }).catch(() => {});
+    failed++; log('FAIL', name, '-', e.message.split('\n')[0]); log('  aimed:', aimed.join(' | ')); log('  felt:', (await p.eval('window.__felt').catch(() => []))?.join(' | ')); await shot(`FAIL-${name}`); await F.screenshot({ path: `${out}/FAIL-${name}-friend.png` }).catch(() => {});
     // get both back to the menu for the next part
     await F.goto(F.url()).catch(() => {}); await F.reload().catch(() => {}); await sleep(2500);
     if (await F.locator('[aria-label="game menu"]').count()) { await F.click('[aria-label="game menu"]').catch(() => {}); await F.click('text=End current game').catch(() => {}); await F.click('text="End game"').catch(() => {}); }
