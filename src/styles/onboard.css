@@ -11,6 +11,7 @@
 .ob .field { width: 100%; min-width: 0; background: #fff; color: var(--ink); border: 0; border-radius: 18px; padding: 16px 18px; font: 600 19px var(--font-body); }
 .ob .field::placeholder { color: #6b6675; }
 .ob .ledge { flex: none; position: relative; z-index: 1; width: 100%; min-height: calc(82px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px); background: var(--ink); color: #fff; border: 0; font: 400 clamp(24px, 7vw, 29px)/1.1 var(--font-display); cursor: pointer; overflow-wrap: anywhere; }
+.ob .ledge.lifted { min-height: 60px; padding-bottom: 0; } /* sitting on the keyboard */
 .ob .ledge:active:enabled { color: #ffc21f; }
 .ob .ledge:disabled { color: #b9b3a8; }
 .ob :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }

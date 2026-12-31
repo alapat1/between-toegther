@@ -9,6 +9,7 @@
   import { joinRoom } from '../engine/room.js';
   import { avatarStyle } from '../engine/prefs.js';
   import MusicButton from './MusicButton.svelte';
+  import { aboveKeyboard } from './aboveKeyboard.js';
   import { randomAvatar } from '../engine/avatar.js';
 
   export let onReady; // (user, profile, joinProblem) => void
@@ -42,7 +43,7 @@
   <div class="body">
     <h2>{inviter ? `${inviter.name} wants to play with you` : code ? "You're invited to play" : 'What should we call you?'}</h2>
     <input
-      class="field" bind:value={name} placeholder="Your name" maxlength="24" aria-label="your name" autocomplete="given-name"
+      class="field" bind:value={name} placeholder="Your name" maxlength="24" aria-label="your name" autocomplete="given-name" enterkeyhint="go"
       on:keydown={(e) => e.key === 'Enter' && submit()}
     />
     {#if errorMsg}<p class="error" role="alert">{errorMsg}</p>{/if}
@@ -61,7 +62,7 @@
       <div><Peep {avatar} face="rest" /></div>
     </div>
   {/if}
-  <button class="ledge" disabled={busy} on:click={submit}>{busy ? 'Just a sec' : inviter ? `Join ${inviter.name}` : code ? 'Join' : 'Continue'}</button>
+  <button class="ledge" use:aboveKeyboard disabled={busy} on:click={submit}>{busy ? 'Just a sec' : inviter ? `Join ${inviter.name}` : code ? 'Join' : 'Continue'}</button>
 </div>
 
 <style>

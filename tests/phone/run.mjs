@@ -19,6 +19,7 @@ const shot = (name) => p.shot(`${out}/${String(++shots).padStart(2, '0')}-${name
 const FIND = `const find = (sel, text) => [...document.querySelectorAll(sel)].find((e) => { const r = e.getBoundingClientRect(); return r.width && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && (!text || e.textContent.includes(text)); });`;
 const inPage = (body) => p.eval(`(() => { ${FIND} ${body} })()`);
 async function until(what, body, ms = 25000) {
+  if (kind === 'ios') ms *= 2; // build machines run the iPhone slowly
   const end = Date.now() + ms;
   for (;;) { const v = await inPage(body).catch(() => null); if (v) return v; if (Date.now() > end) throw new Error(`waited for ${what}`); await sleep(250); }
 }
@@ -46,7 +47,7 @@ const tapAt = async (x, y) => {
 // --- the friend, in an ordinary browser ---
 const b = await chromium.launch(process.env.HTTPS_PROXY && kind === 'desk' ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {});
 const F = await (await b.newContext({ viewport: { width: 390, height: 780 }, permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
-F.setDefaultTimeout(25000); F.on('pageerror', (e) => log('friend page error', e.message));
+F.setDefaultTimeout(kind === 'ios' ? 60000 : 25000); F.on('pageerror', (e) => log('friend page error', e.message));
 let swap = null; // the hidden game is still reachable by invite
 await F.route('**/rest/v1/game_invites*', (r) => { if (r.request().method() !== 'POST' || !swap) return r.continue(); r.continue({ postData: JSON.stringify({ ...JSON.parse(r.request().postData()), ...swap }) }); });
 
@@ -89,7 +90,10 @@ await part('join', async () => {
   if (!(await inPage(`return !!find('.field');`))) await tap('.ledge');
   await tap('.field'); await sleep(1500); await p.type('Phone'); await sleep(900); await shot('typing-name');
   const typed = await inPage(`return find('.field').value;`); log('typed', q(typed)); if (typed !== 'Phone') throw new Error(`the field says ${q(typed)}`);
-  await p.hideKeys(); await tap('.ledge');
+  // the button has to be reachable with the keyboard still up
+  const room = await inPage(`const r = find('.ledge').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(visualViewport.offsetTop + visualViewport.height), Math.round(r.top - find('.field').getBoundingClientRect().bottom)];`);
+  log('join button ends at', room[0], 'keyboard starts at', room[1], 'gap under the field', room[2]); if (room[0] > room[1] + 1 || room[2] < 0) throw new Error('the keyboard gets in the way of joining');
+  await tap('.ledge');
   for (let i = 0; i < 3 && !(await inPage(`return !!find('.menu .row');`)); i++) { await sleep(1500); if (await inPage(`return !find('.menu .row') && !!find('.ledge');`)) await tap('.ledge'); }
   await F.waitForSelector('.them:not(.away)'); await has('.menu .row'); await sleep(900); await shot('menu');
 });
@@ -112,7 +116,7 @@ const board = (id, name, stopAt = 99) => part(id, async () => {
     moves.push(m); v = RULES[id].replay(moves);
     const want = id === 'ttt' ? v.cells.filter((c) => c !== null).length : moves.length;
     await until(`move ${moves.length} on the phone`, `return document.querySelectorAll(${q(count)}).length === ${want};`, 12000);
-    await F.waitForFunction(([c, n]) => document.querySelectorAll(c).length === n, [count, want], { timeout: 12000 });
+    await F.waitForFunction(([c, n]) => document.querySelectorAll(c).length === n, [count, want], { timeout: kind === 'ios' ? 60000 : 12000 });
     if (moves.length === 5) await shot(`${id}-middle`);
   }
   if (!v.over) { // long games stop here; test leaving by the menu instead

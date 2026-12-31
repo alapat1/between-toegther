@@ -53,7 +53,7 @@
       <h2>Got a code?</h2>
       <form class="join" on:submit|preventDefault={handleJoin}>
         <label class="sr-only" for="join-code">space code</label>
-        <input id="join-code" class="field code" bind:value={joinCode} placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <input id="join-code" class="field code" bind:value={joinCode} placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" />
         <button class="pill" disabled={busy}>Join</button>
       </form>
       {#if errorMsg}<p class="error" role="alert">{errorMsg}</p>{/if}
