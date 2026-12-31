@@ -1,0 +1,72 @@
+# Plays the games on a real iPhone system (Simulator, Safari) and a real Android
+# one (emulator, Chrome). Free on public repositories. Screenshots and a log are
+# attached to each run.
+name: Phones
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tests/phone/**', '.github/workflows/phones.yml']
+permissions:
+  contents: read
+concurrency:
+  group: phones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright webdriverio@9 && npx playwright install chromium-headless-shell
+      - run: npm i -g appium@2 && appium driver install xcuitest@9
+      - name: Start an iPhone
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          LINE=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]( Pro)? \(' | tail -1)
+          UDID=$(echo "$LINE" | grep -oE '[0-9A-F-]{36}')
+          echo "UDID=$UDID" >> $GITHUB_ENV; echo "DEVICE=$(echo $LINE | sed 's/ (.*//')" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+      - name: Play
+        run: |
+          npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 &
+          appium --log-level warn > appium.log 2>&1 &
+          sleep 8; node tests/phone/run.mjs ios out
+      - if: always()
+        run: cd out 2>/dev/null && for f in *.png; do sips -Z 1100 "$f" >/dev/null; done; cp ../appium.log . || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone, path: out }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium-headless-shell
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            npx vite preview --port 4173 --host 127.0.0.1 > preview.log 2>&1 & sleep 4; node tests/phone/run.mjs android out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: out }

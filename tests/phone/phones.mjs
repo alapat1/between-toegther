@@ -1,0 +1,99 @@
+// Three ways to hold a phone, all with the same handful of actions:
+//   ios      Safari in the iPhone Simulator, touched through Appium
+//   android  Chrome in the Android emulator, touched through the system (adb)
+//   desk     a phone-sized Chromium window, to try the script itself
+// Taps go to the screen, not the page, so browser bars, notches and touch
+// handling all count.
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+const run = promisify(execFile);
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Finds where the page sits on the screen by touching it and asking the page. */
+async function calibrate(p) {
+  await p.eval(`document.documentElement.innerHTML = '<body style="height:100vh;margin:0;background:#fff"></body>'; window.__hit = null; window.addEventListener('pointerdown', (e) => { window.__hit = [e.clientX, e.clientY]; }, true); 1`);
+  for (let i = 0; i < 6; i++) {
+    await p.touch(180, 400); await sleep(700);
+    const hit = await p.eval('window.__hit');
+    if (hit) { p.off = [180 - hit[0], 400 - hit[1]]; return; }
+  }
+  throw new Error('the page never felt a touch');
+}
+
+export async function android() {
+  const { chromium } = await import('playwright');
+  const adb = (...a) => run('adb', a);
+  await adb('shell', "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-notifications' > /data/local/tmp/chrome-command-line");
+  await adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
+  await adb('reverse', 'tcp:4173', 'tcp:4173');
+  await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-d', 'http://localhost:4173/robots.txt');
+  await sleep(12000);
+  await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote');
+  const b = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  const page = b.contexts()[0].pages().find((q) => q.url().includes('4173')) || b.contexts()[0].pages()[0];
+  const cdp = await page.context().newCDPSession(page);
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const dpr = await page.evaluate(() => devicePixelRatio);
+  const p = {
+    name: 'android', errors, off: [0, 0],
+    eval: (js) => page.evaluate(js),
+    open: (u) => page.goto(u),
+    touch: (x, y) => adb('shell', 'input', 'tap', String(Math.round(x * dpr)), String(Math.round(y * dpr))),
+    type: (t) => adb('shell', 'input', 'text', t.replace(/ /g, '%s')),
+    hideKeys: () => adb('shell', 'input', 'keyevent', '111'),
+    // several fingers at once, through the browser's own touch input
+    async mash(points) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+    async shot(file) { const { stdout } = await run('adb', ['exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 6e7 }); (await import('node:fs')).writeFileSync(file, stdout); },
+    background: async () => { await adb('shell', 'input', 'keyevent', '3'); await sleep(6000); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main'); },
+    about: () => execFileSync('adb', ['shell', 'getprop', 'ro.build.version.release']).toString().trim(),
+    close: () => b.close()
+  };
+  await calibrate(p);
+  return p;
+}
+
+export async function ios() {
+  const { remote } = await import('webdriverio');
+  const udid = process.env.UDID;
+  const d = await remote({ hostname: '127.0.0.1', port: 4723, logLevel: 'error', connectionRetryTimeout: 600000, capabilities: {
+    platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid,
+    'appium:wdaLaunchTimeout': 480000, 'appium:wdaConnectionTimeout': 480000, 'appium:newCommandTimeout': 600, 'appium:webviewConnectTimeout': 60000,
+    'appium:safariInitialUrl': 'http://localhost:4173/robots.txt'
+  } });
+  const web = async (f) => { await d.switchContext('NATIVE_APP'); try { return await f(); } finally { await d.switchContext(page); } };
+  let page = await d.getContext();
+  if (String(page) === 'NATIVE_APP') { page = (await d.getContexts()).find((c) => String(c).startsWith('WEBVIEW')); await d.switchContext(page); }
+  const p = {
+    name: 'ios', errors: [], off: [0, 0],
+    eval: (js) => d.execute(`return (${js.startsWith('document.') || js.includes(';') ? `(() => { ${js.replace(/;?\s*1$/, '; return 1')} })()` : js})`),
+    open: (u) => d.url(u),
+    touch: (x, y) => web(() => d.execute('mobile: tap', { x, y })),
+    type: (t) => web(() => d.execute('mobile: keys', { keys: [...t] })),
+    hideKeys: async () => {},
+    mash: (points) => web(() => d.performActions(points.map(([x, y], i) => ({ type: 'pointer', id: 'f' + i, parameters: { pointerType: 'touch' }, actions: Array.from({ length: 5 }, () => [{ type: 'pointerMove', duration: 0, x: Math.round(x + p.off[0]), y: Math.round(y + p.off[1]) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 40 }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 60 }]).flat() })))),
+    shot: (file) => run('xcrun', ['simctl', 'io', udid, 'screenshot', file]),
+    background: () => web(() => d.execute('mobile: backgroundApp', { seconds: 6 })),
+    about: () => `${process.env.DEVICE || 'iPhone'} / iOS ${d.capabilities.platformVersion || d.capabilities['appium:platformVersion'] || '?'}`,
+    close: () => d.deleteSession()
+  };
+  await calibrate(p);
+  return p;
+}
+
+export async function desk() {
+  const { chromium } = await import('playwright');
+  const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {});
+  const page = await (await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
+  const cdp = await page.context().newCDPSession(page); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('http://localhost:4173/robots.txt');
+  const p = {
+    name: 'desk', errors, off: [0, 0], eval: (js) => page.evaluate(js), open: (u) => page.goto(u), touch: (x, y) => page.touchscreen.tap(x, y), type: (t) => page.keyboard.type(t), hideKeys: async () => {},
+    async mash(points) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points.map(([x, y], id) => ({ x, y, id })) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); },
+    shot: (file) => page.screenshot({ path: file }), background: async () => {}, about: () => 'desktop Chromium', close: () => b.close()
+  };
+  await calibrate(p);
+  return p;
+}
