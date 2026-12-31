@@ -107,7 +107,7 @@
   $: button = match.settled ? 'See the result' : 'Next round';
 </script>
 
-<div class="stage-wrap board-wrap {kind}" use:browserBars>
+<div class="stage-wrap board-wrap {kind}" use:browserBars={kind === 'dots' ? '#17124a' : null}>
   <div class="stage board {kind}" class:over class:mine={myTurn} class:settled>
     <h2 class="say" role="status">{#key headline}<span>{headline}</span>{/key}</h2>
     <svelte:component this={BOARDS[kind]} {view} {me} {cast} {faces} {canMove} round={s.round} mode={s.mode} wins={match.won} total={s.totalRounds} onMove={move} />

@@ -16,9 +16,16 @@ function audio() {
     if (!AC) return null;
     try { ctx = new AC(); } catch (e) { return null; }
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  wake();
   return ctx;
 }
+
+// 'suspended' everywhere, and 'interrupted' on iPhones after a call or a trip to
+// another app. iPhones only bring sound back during a touch, so every touch asks.
+function wake() {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
+}
+if (typeof window !== 'undefined') for (const t of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(t, wake, { capture: true, passive: true });
 
 function tone(freq, start, dur, type = 'sine', vol = 0.06, to = 0) {
   const c = audio();

@@ -7,6 +7,7 @@ import { extname } from 'node:path';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 const AGENT = `<script>(() => { const id = Math.random().toString(36).slice(2);
   window.__errors = []; addEventListener('error', (e) => __errors.push(e.message)); addEventListener('unhandledrejection', (e) => __errors.push(String(e.reason)));
+  const AC = window.AudioContext; window.__sound = []; if (AC) window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__sound.push(this); } };
   const post = (u, b) => fetch(u, { method: 'POST', body: JSON.stringify(b) });
   (async () => { for (;;) { try { const job = await (await post('/__next', { id })).json(); if (job.stop) return; if (!job.js) continue; let out; try { out = { value: await (0, eval)(job.js) }; } catch (e) { out = { error: String(e) }; } await post('/__done', { n: job.n, ...out }); } catch { await new Promise((r) => setTimeout(r, 300)); } } })(); })();</script>`;
 

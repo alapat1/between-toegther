@@ -162,7 +162,9 @@ await part('wyr', async () => {
   await F.click('.side.a', { position: { x: 60, y: 200 } }); await tap('.side.a'); await has('.stage.match', '', 15000); await sleep(1400); await shot('wyr-match');
   // the phone goes in a pocket and comes back
   await p.background(); await sleep(2500); await has('.stage'); await shot('back-from-background'); await sleep(4000); await shot('back-a-little-later'); log('visible to the app:', await p.eval('document.visibilityState'));
-  await tap('.go.on'); await F.click('.go.on'); await has('.stage.ask .side.a'); log('still in step after coming back');
+  const heard = () => p.eval(`(window.__sound || []).map((c) => c.state).join(',')`); const before = await heard();
+  await tap('.go.on'); await sleep(800); const after = await heard(); if (kind !== 'android') { log('the game\'s sound on coming back:', before, '- after a tap:', after); if (after && after !== 'running') throw new Error('no sound after coming back'); }
+  await F.click('.go.on'); await has('.stage.ask .side.a'); log('still in step after coming back');
   await tap('[aria-label="game menu"]'); await tap('.menu-item', 'End current game'); await sleep(400); await tap('button', 'End game'); await has('.menu .row'); await F.waitForSelector('.menu .row');
 });
 
@@ -177,7 +179,6 @@ await part('tod', async () => {
 });
 
 async function finish() {
-  const sound = await p.eval(`(() => { const c = new (window.AudioContext || window.webkitAudioContext)(); return c.state; })()`).catch(() => '?'); log('new sound channel after touches:', sound);
   const errs = [...p.errors, ...((await p.eval('window.__errors').catch(() => [])) || [])]; log('page errors on the phone:', errs.length ? errs.join(' | ') : 'none'); if (errs.length) failed++;
   log(failed ? `${failed} PROBLEM(S)` : 'ALL GOOD');
   writeFileSync(`${out}/log.txt`, lines.join('\n') + '\n');
