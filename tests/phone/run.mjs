@@ -27,9 +27,9 @@ async function tap(sel, text, ms) {
   await has(sel, text, ms);
   // wait for it to stop moving, then touch the middle and make sure nothing is on top
   let was = ''; let at;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) {
     at = await inPage(`const e = find(${q(sel)}, ${q(text || '')}); if (!e) return null; const v = e.getBoundingClientRect(); if (v.bottom > innerHeight || v.top < 0) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.x + r.width / 2, y = r.y + r.height / 2; const top = document.elementFromPoint(x, y); return [Math.round(x), Math.round(y), !!top && (e.contains(top) || top.contains(e)), top ? String(top.className.baseVal ?? top.className) : 'nothing'];`);
-    if (at && String(at) === was) break; was = String(at); await sleep(250);
+    if (at && String(at) === was && (at[2] || i > 14)) break; was = String(at); await sleep(250);
   }
   if (!at) throw new Error(`${sel} went away`);
   if (!at[2]) log('NOTE', sel, text || '', 'is covered by', at[3]);
@@ -144,7 +144,7 @@ await part('wyr', async () => {
   await invite('Would you rather'); await has('.stage.ask .side.a'); await sleep(600); await shot('wyr-ask'); await fits('would you rather');
   await F.click('.side.a', { position: { x: 60, y: 200 } }); await tap('.side.a'); await has('.stage.match', '', 15000); await sleep(1400); await shot('wyr-match');
   // the phone goes in a pocket and comes back
-  await p.background(); await sleep(2500); await has('.stage'); await shot('back-from-background');
+  await p.background(); await sleep(2500); await has('.stage'); await shot('back-from-background'); await sleep(4000); await shot('back-a-little-later'); log('visible to the app:', await p.eval('document.visibilityState'));
   await tap('.go.on'); await F.click('.go.on'); await has('.stage.ask .side.a'); log('still in step after coming back');
   await tap('[aria-label="game menu"]'); await tap('.menu-item', 'End current game'); await sleep(400); await tap('button', 'End game'); await has('.menu .row'); await F.waitForSelector('.menu .row');
 });

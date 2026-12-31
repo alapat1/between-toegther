@@ -15,7 +15,7 @@
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px)); /* every main button is at the bottom */
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -35,7 +35,7 @@
   .toast.error { border-left: 3px solid var(--danger); }
   .toast.success { border-left: 3px solid var(--accent-summer-green); }
   @keyframes toast-in {
-    from { transform: translateY(12px); opacity: 0; }
+    from { transform: translateY(-12px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
 </style>
