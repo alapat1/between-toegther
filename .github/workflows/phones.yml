@@ -33,7 +33,7 @@ jobs:
               found += [([int(n) for n in ios.split('.')], d['name'] in ('iPhone 16', 'iPhone 17'), d['name'], d['udid'], ios) for d in phones if d['name'].startswith('iPhone')]
           v, _, name, udid, ios = max(found)
           print('UDID=' + udid); print('DEVICE=' + name); print('IOS=' + ios)" | tee -a $GITHUB_ENV > phone.env
-          cat phone.env; . <(grep UDID phone.env)
+          cat phone.env; UDID=$(sed -n 's/^UDID=//p' phone.env)
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
       - name: Play
