@@ -12,7 +12,7 @@
 </div>
 
 <style>
-  .splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); }
+  .splash { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); }
   .mark { position: relative; width: 88px; height: 56px; }
   .mark span { position: absolute; top: 0; width: 56px; height: 56px; border-radius: 50%; }
   .a { background: var(--accent-blue-atoll); left: 0; animation: meet-a 1.6s ease-in-out infinite alternate; }

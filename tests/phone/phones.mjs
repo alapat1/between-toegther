@@ -15,7 +15,7 @@ async function calibrate(p) {
   for (let i = 0; i < 6; i++) {
     await p.touch(180, 400); await sleep(700);
     const hit = await p.eval('window.__hit');
-    if (hit) { p.off = [180 - hit[0], 400 - hit[1]]; return; }
+    if (hit) { p.off = [180 - hit[0], 400 - hit[1]]; p.tall = await p.eval('innerHeight'); return; }
   }
   await p.shot(`${process.env.OUT || '.'}/stuck.png`).catch(() => {});
   throw new Error('the page never felt a touch');

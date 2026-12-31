@@ -138,6 +138,7 @@
     max-width: 480px;
     margin: 0 auto;
     min-height: 100vh;
+    min-height: 100svh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .offline-card { padding: 64px 24px; display: flex; flex-direction: column; gap: 12px; }

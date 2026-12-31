@@ -35,7 +35,8 @@ async function tap(sel, text, ms) {
   if (!at[2]) log('NOTE', sel, text || '', 'is covered by', at[3]);
   await tapAt(at[0], at[1]);
 }
-const tapAt = (x, y) => p.touch(x + p.off[0], y + p.off[1]);
+// Chrome's address bar slides away as a page scrolls, and the page moves up with it
+const tapAt = async (x, y) => p.touch(x + p.off[0], y + p.off[1] - (kind === 'android' ? (await p.eval('innerHeight')) - p.tall : 0));
 
 // --- the friend, in an ordinary browser ---
 const b = await chromium.launch(process.env.HTTPS_PROXY && kind === 'desk' ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {});

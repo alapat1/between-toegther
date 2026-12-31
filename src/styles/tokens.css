@@ -57,7 +57,11 @@ html, body {
 
 #app {
   min-height: 100vh;
+  min-height: 100svh; /* the height with the browser's bars showing, so a page that fits doesn't slide */
 }
+
+/* A game fills the screen: nothing behind it slides, and pulling down can't reload it. */
+html:has(.stage-wrap), html:has(.stage-wrap) body { overflow: hidden; overscroll-behavior: none; }
 
 
 /* Accessibility: visible keyboard focus everywhere, never on mouse/touch taps. */
