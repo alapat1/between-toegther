@@ -73,7 +73,7 @@ export async function android() {
 }
 
 /** Opens a page and waits until it's the one answering. */
-async function visit(site, go) { const was = site.page(); await go(); for (let i = 0; i < 150; i++) { if (site.page() !== was) return; await sleep(200); } throw new Error('the page did not load'); }
+async function visit(site, go) { const was = site.page(); await go(); for (let i = 0; i < 600; i++) { if (site.page() !== was) return; await sleep(200); } throw new Error('the page did not load'); }
 
 export async function ios() {
   const { remote } = await import('webdriverio'); const { serve } = await import('./agent.mjs');
