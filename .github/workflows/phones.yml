@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   iphone:
+    name: iphone-${{ matrix.ios }}
+    strategy: { fail-fast: false, matrix: { ios: [18, 26] } } # Safari looks quite different in each
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -22,11 +24,16 @@ jobs:
       - run: npm i -g appium@2 && appium driver install xcuitest@9
       - name: Start an iPhone
         run: |
-          xcrun simctl list devices available | grep iPhone
-          LINE=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-7]( Pro)? \(' | tail -1)
-          UDID=$(echo "$LINE" | grep -oE '[0-9A-F-]{36}')
-          echo "UDID=$UDID" >> $GITHUB_ENV; echo "DEVICE=$(echo $LINE | sed 's/ (.*//')" >> $GITHUB_ENV
-          echo "IOS=$(xcrun simctl list devices available | awk -v u="$UDID" '/^--/{v=$3} index($0,u){print v}')" >> $GITHUB_ENV
+          xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          found = []
+          for name, phones in json.load(sys.stdin)['devices'].items():
+              if '.iOS-${{ matrix.ios }}-' not in name: continue
+              ios = name.split('iOS-')[1].replace('-', '.')
+              found += [([int(n) for n in ios.split('.')], d['name'] in ('iPhone 16', 'iPhone 17'), d['name'], d['udid'], ios) for d in phones if d['name'].startswith('iPhone')]
+          v, _, name, udid, ios = max(found)
+          print('UDID=' + udid); print('DEVICE=' + name); print('IOS=' + ios)" | tee -a $GITHUB_ENV > phone.env
+          cat phone.env; . <(grep UDID phone.env)
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
       - name: Play
@@ -38,7 +45,7 @@ jobs:
         run: node tests/phone/sheet.mjs out; tail -40 appium.log || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: iphone, path: out }
+        with: { name: "iphone-${{ matrix.ios }}", path: out }
 
   android:
     runs-on: ubuntu-latest

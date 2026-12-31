@@ -80,7 +80,7 @@ export async function ios() {
   const site = serve(); const udid = process.env.UDID;
   const shot = (file) => run('xcrun', ['simctl', 'io', udid, 'screenshot', file]);
   const d = await remote({ hostname: '127.0.0.1', port: 4723, logLevel: 'error', connectionRetryTimeout: 900000, connectionRetryCount: 0, capabilities: {
-    platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': true,
+    platformName: 'iOS', 'appium:automationName': 'XCUITest', 'appium:udid': udid, 'appium:bundleId': 'com.apple.mobilesafari', 'appium:noReset': true, 'appium:isHeadless': true, 'appium:simulatorStartupTimeout': 600000,
     'appium:wdaLaunchTimeout': 600000, 'appium:wdaConnectionTimeout': 600000, 'appium:newCommandTimeout': 900, 'appium:waitForIdleTimeout': 0, 'appium:waitForQuiescence': false
   } });
   console.log('Safari is under control');
